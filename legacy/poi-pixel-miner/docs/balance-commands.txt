@@ -1,0 +1,99 @@
+数值平衡师 T3 工具执行原始记录
+日期：2026-12-13
+Python：Python 3.13.14（python --version，退出码 0）
+工具目录：C:/Users/elisa/.workbuddy/plugins/marketplaces/experts/plugins/e168-indie-game-team/skills/s145-game-balance-studio
+输出目录：C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner/docs
+说明：以下命令均在工具目录内执行；stdout/stderr/退出码按实际终端回显逐字记录。
+
+=====================================================================
+命令 1（升级成本曲线）
+---------------------------------------------------------------------
+工作目录：上述工具目录
+命令行：
+python -X utf8 scripts/curve_gen.py --type linear --base 8 --param 4 --max-level 6 --attr 升级成本 --out C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner/docs/upgrade_cost.csv
+退出码：0
+stdout：
+已生成 6 行（1-6级，步长1）→ C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner/docs/upgrade_cost.csv
+stderr：（空）
+输出文件 upgrade_cost.csv 全部行（UTF-8 BOM，CSV）：
+等级,升级成本
+1,8.0
+2,12.0
+3,16.0
+4,20.0
+5,24.0
+6,28.0
+行数核对：表头 1 + 数据 6 = 7 行；工具自报 6 行，一致。
+
+=====================================================================
+命令 2（对手强度坡道）
+---------------------------------------------------------------------
+工作目录：上述工具目录
+命令行：
+python -X utf8 scripts/difficulty_scalar.py --levels 6 --hp 100 --hp-pct 8 --atk 60 --atk-pct 10 --mode percent --out C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner/docs/rival_ramp.csv
+退出码：0
+stdout：
+已生成 6 关敌人属性表（percent模式）→ C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner/docs/rival_ramp.csv
+stderr：（空）
+输出文件 rival_ramp.csv 全部行（UTF-8 BOM，CSV）：
+关卡,生命值,攻击力,相对首关生命倍率
+1,100.0,60.0,1.0
+2,108.0,66.0,1.08
+3,116.64,72.6,1.1664
+4,125.9712,79.86,1.2597
+5,136.0489,87.846,1.3605
+6,146.9328,96.6306,1.4693
+行数核对：表头 1 + 数据 6 = 7 行；工具自报 6 关，一致。
+
+=====================================================================
+备注
+---------------------------------------------------------------------
+两条命令均一次成功，无需按"仅对明确可恢复且授权范围内的问题重试一次"重试。
+两份输出为纯公式确定性结果，不含随机模拟；脚本输出不代表真人试玩或"好玩"结论。
+未执行 route_report.mjs：本任务为数值框架与曲线出表，不涉及随附可玩原型的移动/用时/收集判定核算；若后续要宣称原型离散路径用时，须另按 numeric-route-check.md 保存输入并实际执行。
+
+=====================================================================
+命令 3（重议后：主力对手速度坡道，采纳 T2 关卡稿）
+---------------------------------------------------------------------
+工作目录：上述工具目录
+命令行：
+python -X utf8 scripts/difficulty_scalar.py --levels 6 --hp 100 --hp-pct 8 --atk 60 --atk-pct 6 --mode percent --out C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner/docs/rival_ramp_main.csv
+退出码：0
+stdout：
+已生成 6 关敌人属性表（percent模式）→ C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner/docs/rival_ramp_main.csv
+stderr：（空）
+输出文件 rival_ramp_main.csv 全部行：
+关卡,生命值,攻击力,相对首关生命倍率
+1,100.0,60.0,1.0
+2,108.0,63.6,1.08
+3,116.64,67.416,1.1664
+4,125.9712,71.461,1.2597
+5,136.0489,75.7486,1.3605
+6,146.9328,80.2935,1.4693
+说明：攻击力列 60→80.29 映射主力对手 px/s；生命值/相对倍率列不映射游戏属性（已撤回初版 stake 映射），保留为工具原始输出。
+
+=====================================================================
+命令 4（重议后：陪练对手速度坡道）
+---------------------------------------------------------------------
+工作目录：上述工具目录
+命令行：
+python -X utf8 scripts/difficulty_scalar.py --levels 6 --hp 100 --hp-pct 8 --atk 50 --atk-pct 7 --mode percent --out C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner/docs/rival_ramp_sparring.csv
+退出码：0
+stdout：
+已生成 6 关敌人属性表（percent模式）→ C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner/docs/rival_ramp_sparring.csv
+stderr：（空）
+输出文件 rival_ramp_sparring.csv 全部行：
+关卡,生命值,攻击力,相对首关生命倍率
+1,100.0,50.0,1.0
+2,108.0,53.5,1.08
+3,116.64,57.245,1.1664
+4,125.9712,61.2522,1.2597
+5,136.0489,65.5398,1.3605
+6,146.9328,70.1276,1.4693
+说明：攻击力列 50→70.13 映射陪练对手 px/s；全程 2 rival 为 team-lead 裁决，T1 不再设为 1 个。
+
+=====================================================================
+重议备注
+---------------------------------------------------------------------
+命令 1/2 为初版（单对手 ×1.10），命令 3/4 为重议后版本（双对手 1.06/1.07），均保留不删除以便追溯。
+命令 3/4 的输入参数来自 level-designer 的 T2 关卡稿（docs/level-design.md）与 team-lead 的「全程 2 rival」裁决，非本角色凭空设定。

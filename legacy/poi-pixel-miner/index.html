@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POI 智矿争锋 · 像素 demo</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 14px 10px 24px;
+    background: #070b14; color: #dbe9f5;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; justify-content: center; align-items: flex-start;
+  }
+  #app { width: min(96vw, 960px); }
+  #bar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  #title { font-size: 13px; letter-spacing: 1px; color: #7ce0c2; margin-right: auto; }
+  button {
+    font: 12px/1 system-ui, sans-serif; color: #dbe9f5;
+    background: #16223a; border: 1px solid #2c4266; border-radius: 4px;
+    min-width: 32px; height: 28px; cursor: pointer;
+  }
+  button:active { background: #244266; }
+  #stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid #243552; background: #0b1220; overflow: hidden;
+  }
+  canvas {
+    display: block; width: 100%; height: 100%;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    touch-action: none;
+  }
+  #fallback { padding: 20px; font-size: 13px; line-height: 1.6; }
+  #dpad {
+    display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 46px);
+    gap: 4px; justify-content: center; margin: 12px auto 4px; touch-action: none;
+  }
+  #dpad button { width: 46px; height: 46px; font-size: 18px; }
+  #dpad .up { grid-column: 2; grid-row: 1; }
+  #dpad .left { grid-column: 1; grid-row: 2; }
+  #dpad .down { grid-column: 2; grid-row: 2; }
+  #dpad .right { grid-column: 3; grid-row: 2; }
+  #hint { text-align: center; font-size: 11px; color: #8aa0b8; margin: 8px 0; }
+  details { margin-top: 10px; font-size: 12px; color: #a7bcd2; }
+  summary { cursor: pointer; color: #7ce0c2; }
+  details ol { margin: 8px 0 0 18px; padding: 0; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main id="app">
+  <div id="bar">
+    <span id="title">POI · 智矿争锋</span>
+    <button id="muteBtn" type="button" aria-label="静音切换">♪</button>
+    <button id="pauseBtn" type="button" aria-label="暂停或继续">Ⅱ</button>
+    <button id="restartBtn" type="button" aria-label="重新开始">↻</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="game" width="320" height="180" aria-label="像素矿工游戏画面"></canvas>
+    <div id="fallback" hidden>Canvas 或 core.js 不可用：此环境无法运行像素 demo。</div>
+  </div>
+
+  <div id="dpad" aria-label="方向键">
+    <button class="up" type="button" data-dir="up" aria-label="上">↑</button>
+    <button class="left" type="button" data-dir="left" aria-label="左">←</button>
+    <button class="down" type="button" data-dir="down" aria-label="下">↓</button>
+    <button class="right" type="button" data-dir="right" aria-label="右">→</button>
+  </div>
+
+  <div id="hint">Space 开始 · P 暂停 · R 重开 · 1/2/3 升级</div>
+
+  <details id="rules">
+    <summary>规则</summary>
+    <ol>
+      <li>碰到矿石 pickup，送到右侧验证塔得分。</li>
+      <li>灰 1 / 青 2 / 金 3 分，每人一次带 1 块。</li>
+      <li>每 18 秒按 分数×权重 分 100 币的 41/41/18。</li>
+      <li>1 加速 2 载量 3 权重，空格跳过升级。</li>
+      <li>先到 80 币，或 6 回合后领先即胜。</li>
+      <li>币为虚构游戏分，不代表任何收益。</li>
+    </ol>
+  </details>
+</main>
+
+<script src="core.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var canvas = document.getElementById('game');
+  var fallback = document.getElementById('fallback');
+  var M = window.PoiMiner;
+  var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+
+  if (!ctx || !M) {
+    fallback.hidden = false;
+    if (canvas) canvas.hidden = true;
+    document.getElementById('dpad').hidden = true;
+    document.getElementById('pauseBtn').disabled = true;
+    document.getElementById('restartBtn').disabled = true;
+    return;
+  }
+
+  var W = 320, H = 180;
+  ctx.imageSmoothingEnabled = false;
+
+  var C = {
+    bg: '#0b1220', grid: '#111c30', panel: '#0d1830', edge: '#2ad6c4',
+    player: '#5ef08a', playerDark: '#1f9c57', rivalA: '#ff9d4d', rivalB: '#c889ff',
+    grey: '#97a3b8', cyan: '#35d6e8', gold: '#ffd447', white: '#eaf6ff',
+    dim: '#8aa0b8', red: '#ff6b6b'
+  };
+  var TIER_COLOR = [C.grey, C.cyan, C.gold];
+  var MINER_COLOR = [C.player, C.rivalA, C.rivalB];
+  var CARD_X = [44, 126, 208];
+
+  function rect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+  function text(s, x, y, color, size) {
+    ctx.fillStyle = color || C.white;
+    ctx.font = (size || 8) + 'px system-ui, sans-serif';
+    ctx.textBaseline = 'top';
+    ctx.fillText(s, Math.round(x), Math.round(y));
+  }
+
+  // ---------- game state + input ----------
+  var state = M.create();
+  var keys = Object.create(null);
+  var pointerDirs = Object.create(null);
+  var pendingChoice = null;
+  var lastSeq = 0;
+  var floaters = [];
+  var displayCoins = 0;
+  var audioCtx = null;
+  var muted = false;
+
+  function ensureAudio() {
+    if (muted) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+  }
+  function blip(freq, dur, wave) {
+    if (!audioCtx || muted) return;
+    var now = audioCtx.currentTime;
+    var o = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    o.type = wave || 'square';
+    o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.035, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + dur + 0.01);
+  }
+
+  function axes() {
+    var x = 0, y = 0;
+    if (keys.ArrowLeft || keys.KeyA) x -= 1;
+    if (keys.ArrowRight || keys.KeyD) x += 1;
+    if (keys.ArrowUp || keys.KeyW) y -= 1;
+    if (keys.ArrowDown || keys.KeyS) y += 1;
+    for (var id in pointerDirs) {
+      if (!Object.prototype.hasOwnProperty.call(pointerDirs, id)) continue;
+      var d = pointerDirs[id];
+      if (d === 'left') x -= 1;
+      else if (d === 'right') x += 1;
+      else if (d === 'up') y -= 1;
+      else if (d === 'down') y += 1;
+    }
+    return { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) };
+  }
+
+  function normCode(e) {
+    if (e.code) return e.code;
+    var k = e.key;
+    if (k && k.length === 1) return 'Key' + k.toUpperCase();
+    return k;
+  }
+
+  window.addEventListener('keydown', function (e) {
+    var code = normCode(e);
+    if (code === 'Space' || code.indexOf('Arrow') === 0) e.preventDefault();
+    ensureAudio();
+    keys[code] = true;
+    if (e.repeat) return;
+    if (code === 'Space' || code === 'Enter') {
+      if (state.status === 'ready') state = M.start(state);
+      else if (state.status === 'upgrade') pendingChoice = 'skip';
+      else if (state.status === 'won' || state.status === 'lost') state = M.restart(state);
+    } else if (code === 'KeyP') {
+      togglePause();
+    } else if (code === 'KeyR') {
+      state = M.restart(state);
+    } else if (code === 'Digit1' || code === 'Numpad1') pendingChoice = 1;
+    else if (code === 'Digit2' || code === 'Numpad2') pendingChoice = 2;
+    else if (code === 'Digit3' || code === 'Numpad3') pendingChoice = 3;
+    else if (code === 'Digit0' || code === 'Numpad0') pendingChoice = 0;
+  });
+  window.addEventListener('keyup', function (e) { keys[normCode(e)] = false; });
+  window.addEventListener('blur', function () {
+    keys = Object.create(null);
+    pointerDirs = Object.create(null);
+    state = M.pause(state);
+  });
+
+  function togglePause() {
+    if (state.status === 'running') state = M.pause(state);
+    else if (state.status === 'paused') state = M.resume(state);
+  }
+  document.getElementById('pauseBtn').addEventListener('click', function () { ensureAudio(); togglePause(); });
+  document.getElementById('restartBtn').addEventListener('click', function () { ensureAudio(); state = M.restart(state); });
+  document.getElementById('muteBtn').addEventListener('click', function () {
+    muted = !muted;
+    this.textContent = muted ? '×' : '♪';
+    if (!muted) ensureAudio();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#dpad button'), function (b) {
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      ensureAudio();
+      pointerDirs[e.pointerId] = b.getAttribute('data-dir');
+      if (b.setPointerCapture) { try { b.setPointerCapture(e.pointerId); } catch (err) {} }
+    });
+    function release(e) { delete pointerDirs[e.pointerId]; }
+    b.addEventListener('pointerup', release);
+    b.addEventListener('pointercancel', release);
+    b.addEventListener('lostpointercapture', release);
+  });
+
+  function logicalPoint(e) {
+    var r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return { x: -1, y: -1 };
+    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    ensureAudio();
+    if (state.status === 'ready') { state = M.start(state); return; }
+    if (state.status === 'won' || state.status === 'lost') { state = M.restart(state); return; }
+    if (state.status !== 'upgrade') return;
+    var p = logicalPoint(e);
+    for (var i = 0; i < 3; i++) {
+      if (p.x >= CARD_X[i] && p.x <= CARD_X[i] + 68 && p.y >= 56 && p.y <= 128) {
+        pendingChoice = i + 1;
+        return;
+      }
+    }
+    if (p.y > 132) pendingChoice = 'skip';
+  });
+
+  // ---------- pixel rendering ----------
+  function drawBackground(s, t) {
+    rect(0, 0, W, H, C.bg);
+    ctx.globalAlpha = 0.35;
+    for (var x = 0; x < W; x += 16) rect(x, 0, 1, H, C.grid);
+    for (var y = 0; y < H; y += 16) rect(0, y, W, 1, C.grid);
+    ctx.globalAlpha = 1;
+
+    // question cloud (idea source) at top-left
+    rect(18, 10, 22, 6, '#26395c');
+    rect(22, 6, 14, 4, '#26395c');
+    text('?', 26, 9, C.gold, 8);
+
+    // consensus core pulses on emission / upgrade
+    var pulse = 1 + 0.25 * Math.sin(t * 5);
+    var active = s.status === 'upgrade' || (s.emission !== null);
+    var cs = active ? 9 * pulse : 7;
+    rect(153, 4, cs, cs, active ? C.gold : '#3a6f8f');
+    rect(156, 7, Math.max(2, cs - 6), Math.max(2, cs - 6), active ? C.white : C.cyan);
+    text('CORE', 142, 17, C.dim, 7);
+
+    // validator zone glow
+    var z = s.config.validatorZone;
+    var glow = 0.12 + 0.06 * Math.sin(t * 3);
+    ctx.globalAlpha = glow;
+    rect(z.x - 2, z.y - 2, z.w + 4, z.h + 4, C.edge);
+    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.55;
+    rect(z.x, z.y, 1, z.h, C.edge);
+    rect(z.x + z.w - 1, z.y, 1, z.h, C.edge);
+    ctx.globalAlpha = 1;
+
+    // towers + growing bond rings
+    for (var i = 0; i < s.towers.length; i++) {
+      var tw = s.towers[i];
+      var bond = s.validatorBonds[i] || 0;
+      var ring = Math.min(8, Math.floor(bond / 14));
+      ctx.globalAlpha = 0.5;
+      rect(tw.x - ring, tw.y - ring, tw.w + ring * 2, 1, C.edge);
+      ctx.globalAlpha = 1;
+      rect(tw.x, tw.y, tw.w, tw.h, '#1c3550');
+      rect(tw.x + 1, tw.y + 1, tw.w - 2, tw.h - 2, '#2e5670');
+      rect(tw.x + 3, tw.y + 4, 10, 3, '#89f5dc');
+      rect(tw.x + 3, tw.y + 10, 10, 3, '#3f8f8a');
+      rect(tw.x + 6, tw.y + tw.h, 4, 3, C.edge);
+    }
+
+    // owner flag
+    rect(300, 6, 1, 12, C.dim);
+    rect(301, 6, 8, 5, C.gold);
+    text(String(s.ownerCoins), 301, 13, C.gold, 7);
+  }
+
+  function drawOre(s, o, t) {
+    var col = TIER_COLOR[o.tier] || C.grey;
+    var x = o.x, y = o.y;
+    var pulse = (o.id === 1 && s.tempo === 1 && s.totalElapsed < 8) ? 1 + 0.35 * Math.sin(t * 6) : 1;
+    if (pulse > 1) {
+      ctx.globalAlpha = 0.25 + 0.15 * Math.sin(t * 6);
+      rect(x - 5, y - 5, 10, 10, col);
+      ctx.globalAlpha = 1;
+    }
+    rect(x - 2, y - 3, 4, 1, col);
+    rect(x - 3, y - 2, 6, 4, col);
+    rect(x - 2, y + 2, 4, 1, col);
+    rect(x - 2, y - 2, 2, 2, '#ffffff');
+    rect(x + 1, y, 1, 1, '#000000');
+  }
+
+  function drawRobot(s, m, t) {
+    var col = MINER_COLOR[m.tone] || C.player;
+    var x = m.x, y = m.y;
+    if (m.scan > 0) {
+      ctx.globalAlpha = 0.18 + 0.12 * Math.sin(t * 14);
+      rect(x - 9, y - 9, 18, 18, C.cyan);
+      ctx.globalAlpha = 1;
+      rect(x - 1, y - 14, 2, 5, C.cyan);
+    }
+    rect(x - 4, y - 4, 8, 8, col);
+    rect(x - 3, y - 5, 6, 1, '#ffffff');
+    rect(x - 4, y + 4, 8, 1, '#0a1424');
+    rect(x - 2, y - 2, 2, 2, '#08121f');
+    rect(x + (m.facing >= 0 ? 2 : 0), y - 2, 2, 2, '#08121f');
+    rect(x + (m.facing >= 0 ? 5 : -5), y - 6, 1, 2, col);
+
+    for (var i = 0; i < m.carried.length; i++) {
+      rect(x - 2, y - 10 - i * 4, 4, 3, TIER_COLOR[m.carried[i]] || C.grey);
+    }
+  }
+
+  function dashedArrow(x1, y1, x2, y2, color) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len = Math.hypot(dx, dy);
+    if (len < 8) return;
+    var ux = dx / len, uy = dy / len;
+    for (var d = 4; d < len - 4; d += 8) {
+      rect(x1 + ux * d, y1 + uy * d, 3, 1, color);
+      rect(x1 + ux * d, y1 + uy * d, 1, 3, color);
+    }
+    var hx = x2 - ux * 4, hy = y2 - uy * 4;
+    rect(hx - 2, hy - 2, 4, 1, color);
+    rect(hx - 2, hy + 2, 4, 1, color);
+  }
+
+  function drawOnboard(s) {
+    if (s.tempo !== 1 || s.totalElapsed > 8) return;
+    var p = s.miners[0];
+    if (p.carried.length === 0 && s.ore.length) {
+      dashedArrow(p.x, p.y - 8, s.ore[0].x, s.ore[0].y - 5, C.gold);
+    } else if (p.carried.length > 0) {
+      var z = s.config.validatorZone;
+      dashedArrow(p.x, p.y - 8, z.x + 16, p.y - 8, C.cyan);
+    }
+  }
+
+  function liveShare(s) {
+    var w = s.miners.map(function (m) { return Math.max(0, m.score * m.stake); });
+    var sum = w.reduce(function (a, b) { return a + b; }, 0);
+    return w.map(function (v) { return sum > 0 ? v / sum : 1 / w.length; });
+  }
+
+  function drawHUD(s) {
+    rect(0, 0, W, 15, 'rgba(8,14,26,0.78)');
+    text('T' + s.tempo + '/' + s.config.tempos, 4, 3, C.white, 8);
+    text(Math.ceil(s.timeLeft) + 's', 34, 3, C.gold, 8);
+    text('C' + Math.floor(displayCoins) + '/80', 70, 3, C.gold, 8);
+    text('S' + s.miners[0].score, 136, 3, C.white, 8);
+    var lead = s.miners.slice(1).reduce(function (a, m) { return Math.max(a, m.score); }, 0);
+    text('VS' + lead, 172, 3, C.dim, 8);
+
+    rect(0, H - 10, W, 10, 'rgba(8,14,26,0.72)');
+    var shares = liveShare(s);
+    for (var i = 0; i < s.miners.length; i++) {
+      var bx = 5 + i * 70;
+      rect(bx, H - 7, 62, 3, '#1b2a44');
+      rect(bx, H - 7, Math.max(1, Math.round(62 * shares[i])), 3, MINER_COLOR[i]);
+      rect(bx, H - 3, 2, 2, MINER_COLOR[i]);
+    }
+  }
+
+  function drawFloaters(dt) {
+    for (var i = floaters.length - 1; i >= 0; i--) {
+      var f = floaters[i];
+      f.y -= 12 * dt;
+      f.life -= dt;
+      if (f.life <= 0) { floaters.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.min(1, f.life * 1.6);
+      text(f.label, f.x, f.y, f.color, 9);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function panel() {
+    ctx.globalAlpha = 0.78;
+    rect(0, 0, W, H, '#050a14');
+    ctx.globalAlpha = 1;
+  }
+
+  function drawIcon(key, x, y) {
+    if (key === 'speed') {
+      rect(x + 6, y + 4, 12, 3, C.player);
+      rect(x + 10, y + 1, 8, 3, C.player);
+      rect(x + 10, y + 7, 8, 3, C.player);
+    } else if (key === 'capacity') {
+      rect(x + 5, y + 7, 14, 3, C.cyan);
+      rect(x + 5, y + 11, 14, 3, C.cyan);
+      rect(x + 9, y + 3, 14, 3, C.gold);
+    } else {
+      rect(x + 12, y + 2, 4, 16, C.gold);
+      rect(x + 6, y + 6, 16, 4, C.gold);
+      rect(x + 9, y + 9, 10, 4, C.gold);
+    }
+  }
+
+  function drawUpgrade(s) {
+    panel();
+    rect(32, 26, 256, 128, C.panel);
+    rect(32, 26, 256, 1, C.edge);
+    text('UPGRADE', 40, 33, C.white, 9);
+    text('C' + s.miners[0].coins, 236, 34, C.gold, 8);
+    var keys3 = ['speed', 'capacity', 'stake'];
+    var labels = ['SPD', 'CAP', 'STAKE'];
+    for (var i = 0; i < 3; i++) {
+      var x = CARD_X[i], cost = s.upgrade.costs[keys3[i]];
+      var afford = s.miners[0].coins >= cost;
+      rect(x, 54, 68, 74, afford ? '#172a47' : '#111a2b');
+      rect(x, 54, 68, 1, afford ? C.cyan : '#34445c');
+      drawIcon(keys3[i], x + 18, 60);
+      text((i + 1) + ' ' + labels[i], x + 5, 88, afford ? C.white : C.dim, 8);
+      text(cost + 'C', x + 5, 104, afford ? C.gold : C.red, 9);
+    }
+    text('SPACE / 0  SKIP', 100, 138, C.dim, 8);
+  }
+
+  function drawCenterOverlay(s, t) {
+    panel();
+    if (s.status === 'ready') {
+      text('POI MINER', 118, 68, C.player, 14);
+      text('SPACE', 140, 92, C.gold, 9);
+    } else if (s.status === 'paused') {
+      text('PAUSED', 130, 76, C.white, 13);
+      text('P', 154, 98, C.dim, 9);
+    } else if (s.status === 'won' || s.status === 'lost') {
+      var won = s.status === 'won';
+      text(won ? 'WIN' : 'LOSE', won ? 138 : 132, 68, won ? C.player : C.red, 16);
+      text('C' + s.miners[0].coins + '  S' + s.miners[0].score, 120, 94, C.white, 8);
+      text('R', 154, 112, C.dim, 9);
+    }
+  }
+
+  function draw(s, t, dt) {
+    drawBackground(s, t);
+    for (var i = 0; i < s.ore.length; i++) drawOre(s, s.ore[i], t);
+    for (var k = 0; k < s.miners.length; k++) drawRobot(s, s.miners[k], t);
+    drawOnboard(s);
+    drawHUD(s);
+    drawFloaters(dt);
+    if (s.status === 'upgrade') drawUpgrade(s);
+    else if (s.status !== 'running') drawCenterOverlay(s, t);
+  }
+
+  function syncEvents() {
+    if (state.eventSeq < lastSeq) { lastSeq = 0; floaters = []; displayCoins = state.miners[0].coins; }
+    for (var i = 0; i < state.events.length; i++) {
+      var e = state.events[i];
+      if (e.seq <= lastSeq) continue;
+      if (e.type === 'pickup') blip(620, 0.05, 'square');
+      else if (e.type === 'scanStart') blip(480, 0.04, 'triangle');
+      else if (e.type === 'delivery') {
+        blip(880, 0.09, 'square');
+        if (e.minerId === 'player') floaters.push({ x: state.miners[0].x, y: state.miners[0].y - 18, label: '+' + e.scoreDelta, color: C.player, life: 0.8 });
+      } else if (e.type === 'emission') {
+        blip(330, 0.14, 'triangle');
+        var gain = e.awards.player || 0;
+        if (gain > 0) floaters.push({ x: 70, y: 20, label: '+' + gain + 'C', color: C.gold, life: 1.2 });
+      } else if (e.type === 'upgradeBought') blip(990, 0.07, 'square');
+      else if (e.type === 'gameEnd') blip(e.status === 'won' ? 1100 : 160, 0.25, 'sawtooth');
+    }
+    lastSeq = state.eventSeq;
+  }
+
+  var lastTime = 0;
+  function frame(now) {
+    if (!lastTime) lastTime = now;
+    var dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
+    lastTime = now;
+
+    var input = axes();
+    if (pendingChoice !== null) { input.choice = pendingChoice; pendingChoice = null; }
+    state = M.step(state, input, dt);
+    syncEvents();
+
+    var target = state.miners[0].coins;
+    displayCoins += (target - displayCoins) * Math.min(1, dt * 8);
+    if (Math.abs(target - displayCoins) < 0.1) displayCoins = target;
+
+    draw(state, now / 1000, dt);
+    window.requestAnimationFrame(frame);
+  }
+  window.requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

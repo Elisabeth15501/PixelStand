@@ -1,0 +1,78 @@
+{
+  "project_id": "poi-pixel-miner",
+  "title": "POI 智矿争锋 · 抽象像素风 demo",
+  "goal": "面向 HackQuest Proof of Intelligence AI 创新设计挑战赛，把 Bittensor Mining 的贡献、验证评分、奖励竞争与策略优化转化为可运行、可演示的抽象像素风浏览器小游戏；先出世界观再定玩法机制，短循环强反馈、少文字、零基础可上手。",
+  "stack": "html-js",
+  "synthetic_example": false,
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "调研与第一性原理玩法立项",
+      "status": "doing"
+    },
+    {
+      "id": "T2",
+      "title": "关卡与垂直切片设计",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "数值框架与可复现计算",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "像素美术风格与资源清单",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "实现可运行像素游戏 demo",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "独立设计评审与验收",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "主理人终审与交付",
+      "status": "todo"
+    }
+  ],
+  "decisions": [
+    "平台默认浏览器单文件/近单文件离线运行，双击 index.html 即玩，无账号、无网络、无真实代币或资金。",
+    "玩法为抽象像素动作小游戏，不是文字决策游戏；引导靠图形、颜色、动画和即时反馈完成。",
+    "数值采用可解释的小整数模型，41/41/18 为游戏化隐喻而非收益承诺。",
+    "最终锁定口径：目标 80 币按当前余额判定、floor 粉尘只记账；玩家 60 px/s、陪练 43(+7%/轮)、主力 51(+6%/轮) 复利；矿石配比 T1 55/30/15→T6 25/50/25；spawn 0.85-1.45s ÷(1+0.05×(tempo-1))；升级成本 speed8/capacity12/stake10 起每级 ceil(×1.5)。",
+    "独立评审 3 项裁决：引导门控保留简化版只改文档、DESIGN.md 旧参数已修正、目标 80 保持不变列为真人试玩必测项。",
+    "发布不放行：原型可交付演示；缺真人试玩与目标平台逐条合规自查。"
+  ],
+  "known_issues": [
+    "尚未进行真人试玩；上手速度、难度平衡、复玩意愿待人工确认（脚本驾驶的浏览器操作不等于真人结论）。",
+    "file:// 双击路径在本环境被自动化工具限制未验证；http.server + msedge 实机已验证核心交互。",
+    "目标平台未提供，平台合规与发布检查无法在本轮完成。",
+    "Bittensor 协议细节持续演进，调研结论按 2026-12-13 可得公开资料注明来源与冲突项。"
+  ],
+  "feedback": "主理人本轮实际执行：node --check core.js 退出0；node --test test.cjs 16/16 退出0；内联脚本编译通过；msedge+http.server 实机跑通启动/移动/拾取/交付/结算/升级/暂停/重开，4张截图见 docs/evidence；控制台仅 favicon 404。独立评审3项已裁决并回写文档。任务状态保持用户自报口径，未标 done。",
+  "artifact_paths": [
+    "index.html",
+    "core.js",
+    "test.cjs",
+    "README.md",
+    "DESIGN.md",
+    "docs/01-research-first-principles.md",
+    "docs/02-concept-mapping.md",
+    "docs/level-design.md",
+    "docs/balance-framework.md",
+    "docs/art-style.md",
+    "docs/design-review.md",
+    "docs/acceptance.md",
+    "docs/evidence/01-ready.png",
+    "docs/evidence/02-playing.png",
+    "docs/evidence/03-upgrade.png",
+    "docs/evidence/04-after-restart.png"
+  ],
+  "artifact_root": "C:/Users/elisa/WorkBuddy/spaces/2026_12_13_13-08-54/poi-pixel-miner"
+}
