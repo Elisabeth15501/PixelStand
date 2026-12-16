@@ -1,0 +1,3 @@
+# Store every file byte-exact (no CRLF conversion) so that
+# legacy/baseline-sha256.json keeps matching on any checkout.
+* -text
