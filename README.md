@@ -23,7 +23,10 @@
 
 ## 运行
 
+- **Node 版本锁定**：仓库根 `.nvmrc` 固定为 `22.23.4`（Windows 与 WSL 用同一版本；WSL 内装好 nvm 后 `nvm use` 即读取该文件）。`package.json` 的 `engines.node` 为 `>=22`——`npm test` 的 `--test "test/**/*.test.cjs"` 依赖 Node 22+ 的 glob 参数。本项目零 npm 依赖，无 `node_modules`，无需 `npm install`。
+
 ```bash
+nvm use                       # 可选：按 .nvmrc 切到 v22.23.4（无 nvm 时跳过）
 node tools/serve.mjs          # http://127.0.0.1:8787/app/index.html  （或 npm start）
 npm test                      # 2 passed：legacy 基线 sha256 校验
 npm run test:legacy           # 16 passed：旧原型 core.js 回归
