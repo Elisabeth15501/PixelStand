@@ -1,0 +1,89 @@
+{
+  "schema": "pixelstand.manifest.v1",
+  "captured_at": "2026-12-19T17:01:24.994Z",
+  "generated_by": "tools/capture.mjs",
+  "subjects": {
+    "sn15_agent_version_id": "06b2392a-82ed-7776-8000-750caa11de7c"
+  },
+  "files": {
+    "leaderboard.json": {
+      "source": "sn15",
+      "netuid": 15,
+      "url": "https://api.oroagents.com/v1/public/leaderboard",
+      "http_status": 200,
+      "bench_version": null,
+      "generated_at": null,
+      "suite_id": 160,
+      "benchmark_number": 6,
+      "bytes": 53908,
+      "sha256": "e0cd8e9f8f8f66fe60f720ac1bbfc8ff466e3f94b03edbfe04b54ceed917247c"
+    },
+    "races-current.json": {
+      "source": "sn15",
+      "netuid": 15,
+      "url": "https://api.oroagents.com/v1/public/races/current",
+      "http_status": 200,
+      "bench_version": null,
+      "generated_at": null,
+      "suite_id": 160,
+      "benchmark_number": 6,
+      "bytes": 41532,
+      "sha256": "ad8eb1bcf22086826729ca1162d58eb36f86abf452225e214fe94045bb37ee49"
+    },
+    "suites-current.json": {
+      "source": "sn15",
+      "netuid": 15,
+      "url": "https://api.oroagents.com/v1/public/suites/current",
+      "http_status": 200,
+      "bench_version": null,
+      "generated_at": null,
+      "suite_id": 160,
+      "benchmark_number": 6,
+      "bytes": 302,
+      "sha256": "4c67fe4d666c470f5cc574eecd8d3750bfc1bd15f67178eb418a61d84658f256"
+    },
+    "agent-status.json": {
+      "source": "sn15",
+      "netuid": 15,
+      "url": "https://api.oroagents.com/v1/public/agent-versions/06b2392a-82ed-7776-8000-750caa11de7c/status",
+      "http_status": 200,
+      "bench_version": null,
+      "generated_at": null,
+      "subject_agent_version_id": "06b2392a-82ed-7776-8000-750caa11de7c",
+      "bytes": 1146,
+      "sha256": "e765137f4f43cdafb54423908b3c1aad827612485015884a8a64579090facdfd"
+    },
+    "agent-runs.json": {
+      "source": "sn15",
+      "netuid": 15,
+      "url": "https://api.oroagents.com/v1/public/agent-versions/06b2392a-82ed-7776-8000-750caa11de7c/runs",
+      "http_status": 200,
+      "bench_version": null,
+      "generated_at": null,
+      "subject_agent_version_id": "06b2392a-82ed-7776-8000-750caa11de7c",
+      "bytes": 4693,
+      "sha256": "a80ce5ea69ae2945374f02b1c70f52555341ce725cd0694980c040b737391149"
+    },
+    "agent-problems.json": {
+      "source": "sn15",
+      "netuid": 15,
+      "url": "https://api.oroagents.com/v1/public/agent-versions/06b2392a-82ed-7776-8000-750caa11de7c/problems",
+      "http_status": 200,
+      "bench_version": null,
+      "generated_at": null,
+      "subject_agent_version_id": "06b2392a-82ed-7776-8000-750caa11de7c",
+      "bytes": 124150,
+      "sha256": "bc0e7d28130d0baf7e6dce93b688decf78303961633cfcac2c8a2e407ceebf03"
+    },
+    "sn118-leaderboard.json": {
+      "source": "sn118",
+      "netuid": 118,
+      "url": "https://dittobench.ai/api/v1/public/leaderboard",
+      "http_status": 200,
+      "bench_version": 20,
+      "generated_at": "2026-12-19T17:00:57.272710Z",
+      "bytes": 77881,
+      "sha256": "d41056ea46b8a0f59a6ddbb2d78c027e37aa1c1ec72562627708ca4ec69edcc9"
+    }
+  }
+}

@@ -11,6 +11,7 @@
     "start": "node tools/serve.mjs",
     "capture": "node tools/capture.mjs",
     "inspect": "node tools/inspect.mjs",
+    "golden": "node tools/update-golden.mjs",
     "test": "node --test \"test/**/*.test.cjs\"",
     "test:legacy": "node --test legacy/poi-pixel-miner/test.cjs"
   }
