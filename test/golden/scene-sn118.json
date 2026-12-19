@@ -1,0 +1,841 @@
+{
+  "kind": "arena",
+  "width": 320,
+  "height": 180,
+  "palette": "violet",
+  "backdrop": {
+    "colors": {
+      "sky": "#0d0a1c",
+      "skyBand": "#150f2d",
+      "ground": "#161231",
+      "stage": "#1f1943",
+      "stageEdge": "#4a3b8f",
+      "podium": "#2a2058",
+      "podiumEdge": "#6c58c9",
+      "accent": "#b06cff",
+      "gold": "#ffd35c",
+      "ink": "#e4dcff",
+      "dim": "#8b80b3",
+      "warn": "#ffb86b",
+      "star": "#d6c8ff",
+      "banRed": "#e0484f",
+      "banDark": "#7c1f26",
+      "sealCyan": "#7fe3ff",
+      "fog": "#c7d7ff"
+    },
+    "primitives": [
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 180,
+        "fill": "#0d0a1c",
+        "alpha": 1
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 96,
+        "fill": "#150f2d",
+        "alpha": 1
+      },
+      {
+        "type": "rect",
+        "x": 11,
+        "y": 7,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 48,
+        "y": 60,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.36
+      },
+      {
+        "type": "rect",
+        "x": 85,
+        "y": 21,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.5
+      },
+      {
+        "type": "rect",
+        "x": 122,
+        "y": 74,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 159,
+        "y": 35,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.36
+      },
+      {
+        "type": "rect",
+        "x": 196,
+        "y": 88,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.5
+      },
+      {
+        "type": "rect",
+        "x": 233,
+        "y": 49,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 270,
+        "y": 10,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.36
+      },
+      {
+        "type": "rect",
+        "x": 307,
+        "y": 63,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.5
+      },
+      {
+        "type": "rect",
+        "x": 24,
+        "y": 24,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 61,
+        "y": 77,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.36
+      },
+      {
+        "type": "rect",
+        "x": 98,
+        "y": 38,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.5
+      },
+      {
+        "type": "rect",
+        "x": 135,
+        "y": 91,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 172,
+        "y": 52,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.36
+      },
+      {
+        "type": "rect",
+        "x": 209,
+        "y": 13,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.5
+      },
+      {
+        "type": "rect",
+        "x": 246,
+        "y": 66,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 283,
+        "y": 27,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.36
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 80,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.5
+      },
+      {
+        "type": "rect",
+        "x": 37,
+        "y": 41,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 74,
+        "y": 2,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.36
+      },
+      {
+        "type": "rect",
+        "x": 111,
+        "y": 55,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.5
+      },
+      {
+        "type": "rect",
+        "x": 148,
+        "y": 16,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 185,
+        "y": 69,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.36
+      },
+      {
+        "type": "rect",
+        "x": 222,
+        "y": 30,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.5
+      },
+      {
+        "type": "rect",
+        "x": 259,
+        "y": 83,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 296,
+        "y": 44,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.36
+      },
+      {
+        "type": "rect",
+        "x": 13,
+        "y": 5,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.5
+      },
+      {
+        "type": "rect",
+        "x": 50,
+        "y": 58,
+        "w": 1,
+        "h": 1,
+        "fill": "#d6c8ff",
+        "alpha": 0.22
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 112,
+        "w": 320,
+        "h": 68,
+        "fill": "#161231",
+        "alpha": 1
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 112,
+        "w": 320,
+        "h": 2,
+        "fill": "#4a3b8f",
+        "alpha": 0.9
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 124,
+        "w": 320,
+        "h": 1,
+        "fill": "#1f1943",
+        "alpha": 0.9
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 135,
+        "w": 320,
+        "h": 1,
+        "fill": "#1f1943",
+        "alpha": 0.9
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 146,
+        "w": 320,
+        "h": 1,
+        "fill": "#1f1943",
+        "alpha": 0.9
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 157,
+        "w": 320,
+        "h": 1,
+        "fill": "#1f1943",
+        "alpha": 0.9
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 168,
+        "w": 320,
+        "h": 1,
+        "fill": "#1f1943",
+        "alpha": 0.9
+      },
+      {
+        "type": "rect",
+        "x": 6,
+        "y": 92,
+        "w": 3,
+        "h": 30,
+        "fill": "#4a3b8f",
+        "alpha": 0.85
+      },
+      {
+        "type": "rect",
+        "x": 311,
+        "y": 92,
+        "w": 3,
+        "h": 30,
+        "fill": "#4a3b8f",
+        "alpha": 0.85
+      },
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 90,
+        "w": 9,
+        "h": 2,
+        "fill": "#6c58c9",
+        "alpha": 0.9
+      },
+      {
+        "type": "rect",
+        "x": 308,
+        "y": 90,
+        "w": 9,
+        "h": 2,
+        "fill": "#6c58c9",
+        "alpha": 0.9
+      },
+      {
+        "type": "rect",
+        "x": 132,
+        "y": 132,
+        "w": 56,
+        "h": 8,
+        "fill": "#2a2058",
+        "alpha": 1
+      },
+      {
+        "type": "rect",
+        "x": 132,
+        "y": 132,
+        "w": 56,
+        "h": 1,
+        "fill": "#6c58c9",
+        "alpha": 1
+      },
+      {
+        "type": "rect",
+        "x": 140,
+        "y": 124,
+        "w": 40,
+        "h": 8,
+        "fill": "#2a2058",
+        "alpha": 1
+      },
+      {
+        "type": "rect",
+        "x": 140,
+        "y": 124,
+        "w": 40,
+        "h": 1,
+        "fill": "#6c58c9",
+        "alpha": 1
+      },
+      {
+        "type": "rect",
+        "x": 146,
+        "y": 118,
+        "w": 28,
+        "h": 6,
+        "fill": "#6c58c9",
+        "alpha": 0.95
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "8de1d4ed-700b-4330-ad81-664c9a5c97dd",
+      "name": "quartz-47",
+      "x": 151,
+      "y": 96,
+      "w": 18,
+      "h": 22,
+      "rank": 1,
+      "rankText": "#1",
+      "role": "champion",
+      "colorIndex": 2,
+      "isChampion": true,
+      "flags": {
+        "crown": true,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "0d59c4d4-7d46-4ffc-838b-c7a73dfa4cbf",
+      "name": "wren-mem",
+      "x": 20,
+      "y": 110,
+      "w": 18,
+      "h": 22,
+      "rank": 2,
+      "rankText": "#2",
+      "role": "contender",
+      "colorIndex": 2,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "35fcc791-3a21-4343-981b-2c4ea8c2c359",
+      "name": "folio",
+      "x": 206,
+      "y": 110,
+      "w": 18,
+      "h": 22,
+      "rank": 3,
+      "rankText": "#3",
+      "role": "contender",
+      "colorIndex": 3,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "5c32326d-f291-47d6-a6b2-41abe072407b",
+      "name": "sarutobi",
+      "x": 20,
+      "y": 146,
+      "w": 18,
+      "h": 22,
+      "rank": 4,
+      "rankText": "#4",
+      "role": "contender",
+      "colorIndex": 2,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "052048d6-4337-404d-bd02-45872f5f5341",
+      "name": "sakura",
+      "x": 206,
+      "y": 146,
+      "w": 18,
+      "h": 22,
+      "rank": 5,
+      "rankText": "#5",
+      "role": "contender",
+      "colorIndex": 5,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "05249798-5452-4bf6-a9d6-c9c5dad3c940",
+      "name": "dolphin",
+      "x": 58,
+      "y": 110,
+      "w": 18,
+      "h": 22,
+      "rank": 6,
+      "rankText": "#6",
+      "role": "contender",
+      "colorIndex": 5,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "ecfa7a5b-4469-4c4a-a306-ed7f884543d6",
+      "name": "marram",
+      "x": 244,
+      "y": 110,
+      "w": 18,
+      "h": 22,
+      "rank": 7,
+      "rankText": "#7",
+      "role": "contender",
+      "colorIndex": 0,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "74fb3cb6-e0d9-40d0-a21b-426855aa8f67",
+      "name": "logan",
+      "x": 58,
+      "y": 146,
+      "w": 18,
+      "h": 22,
+      "rank": 8,
+      "rankText": "#8",
+      "role": "contender",
+      "colorIndex": 5,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "4ffdcceb-91a1-42ef-b9c1-7fee12e19fd0",
+      "name": "Snake",
+      "x": 244,
+      "y": 146,
+      "w": 18,
+      "h": 22,
+      "rank": 9,
+      "rankText": "#9",
+      "role": "contender",
+      "colorIndex": 1,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "91fe2180-3651-4891-9f96-a72a5483ef05",
+      "name": "kestrel",
+      "x": 96,
+      "y": 110,
+      "w": 18,
+      "h": 22,
+      "rank": 10,
+      "rankText": "#10",
+      "role": "contender",
+      "colorIndex": 3,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "bbbedad7-c0d9-4e7f-9114-503c6b361f2d",
+      "name": "atlas-agent",
+      "x": 282,
+      "y": 110,
+      "w": 18,
+      "h": 22,
+      "rank": 11,
+      "rankText": "#11",
+      "role": "contender",
+      "colorIndex": 2,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "ec768b4f-dfbd-467a-80bf-44f954f4a33e",
+      "name": "RavenCapital",
+      "x": 96,
+      "y": 146,
+      "w": 18,
+      "h": 22,
+      "rank": 12,
+      "rankText": "#12",
+      "role": "contender",
+      "colorIndex": 4,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    },
+    {
+      "id": "8e795905-6373-4bc0-8ee6-0a4a838e47b8",
+      "name": "plover",
+      "x": 282,
+      "y": 146,
+      "w": 18,
+      "h": 22,
+      "rank": 13,
+      "rankText": "#13",
+      "role": "contender",
+      "colorIndex": 0,
+      "isChampion": false,
+      "flags": {
+        "crown": false,
+        "banTape": false,
+        "seal": false,
+        "dim": false
+      }
+    }
+  ],
+  "labels": [
+    {
+      "id": "champion-name",
+      "text": "★ quartz-47 #1",
+      "x": 160,
+      "y": 86,
+      "align": "center",
+      "size": 7,
+      "color": "#ffd35c",
+      "bold": true
+    },
+    {
+      "id": "rank-2-0d59c4d4-7d46-4ffc-838b-c7a73dfa4cbf",
+      "text": "#2",
+      "x": 29,
+      "y": 138,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-3-35fcc791-3a21-4343-981b-2c4ea8c2c359",
+      "text": "#3",
+      "x": 215,
+      "y": 138,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-4-5c32326d-f291-47d6-a6b2-41abe072407b",
+      "text": "#4",
+      "x": 29,
+      "y": 174,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-5-052048d6-4337-404d-bd02-45872f5f5341",
+      "text": "#5",
+      "x": 215,
+      "y": 174,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-6-05249798-5452-4bf6-a9d6-c9c5dad3c940",
+      "text": "#6",
+      "x": 67,
+      "y": 138,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-7-ecfa7a5b-4469-4c4a-a306-ed7f884543d6",
+      "text": "#7",
+      "x": 253,
+      "y": 138,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-8-74fb3cb6-e0d9-40d0-a21b-426855aa8f67",
+      "text": "#8",
+      "x": 67,
+      "y": 174,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-9-4ffdcceb-91a1-42ef-b9c1-7fee12e19fd0",
+      "text": "#9",
+      "x": 253,
+      "y": 174,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-10-91fe2180-3651-4891-9f96-a72a5483ef05",
+      "text": "#10",
+      "x": 105,
+      "y": 138,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-11-bbbedad7-c0d9-4e7f-9114-503c6b361f2d",
+      "text": "#11",
+      "x": 291,
+      "y": 138,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-12-ec768b4f-dfbd-467a-80bf-44f954f4a33e",
+      "text": "#12",
+      "x": 105,
+      "y": 174,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    },
+    {
+      "id": "rank-13-8e795905-6373-4bc0-8ee6-0a4a838e47b8",
+      "text": "#13",
+      "x": 291,
+      "y": 174,
+      "align": "center",
+      "size": 6,
+      "color": "#e4dcff",
+      "bold": false
+    }
+  ],
+  "fog": {
+    "active": false,
+    "rects": []
+  },
+  "meta": {
+    "sourceId": "sn118",
+    "phase": "not_applicable",
+    "championOnPodium": true,
+    "championId": "8de1d4ed-700b-4330-ad81-664c9a5c97dd",
+    "slotsUsed": 12,
+    "emptySlots": 0,
+    "rankedOnPage": 13,
+    "pendingCount": 12,
+    "banCount": 0,
+    "sealCount": 0,
+    "actorCount": 13
+  }
+}

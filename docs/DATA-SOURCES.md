@@ -87,3 +87,49 @@
 - **空值**：分数 / 分位为 `null` 时显示 `—` 或「不适用 / 未定稿」，**绝不显示 0**；缺失字段（源里没有该键）记入 `meta.warnings`，不抛异常。
 - **边界**：非官方项目，不复制 ORO / Ditto 标识；仅只读 GET；无钱包 / 私钥 / 签名 / 链上调用；不提供投资建议；数据以源站为准。
 - **已知未知**：SN118 各 composite 的官方最终排名口径以 Ditto 文档（`dittobench.ai/llms-full.txt`）与实时 JSON 字段语义为准；SN15 其它状态枚举值（`race.status`）未穷举，未知值按 `phase=unknown` 原样显示。
+
+## 5. 本地只读代理与看台取数（Day 3 实现）
+
+浏览器不能直连两个源（无 CORS 头），看台只向**同源** `http://127.0.0.1:8787` 发请求；`tools/serve.mjs` 监听 `127.0.0.1`（不监听 `0.0.0.0`），静态只放行 `/app/*` 与 `/fixtures/*`，`/` 302 → `/app/index.html`。
+
+### 5.1 代理白名单（`resolveProxy`）
+
+| 本地请求路径 | 上游 URL | 查询串 | 备注 |
+|---|---|---|---|
+| `GET/HEAD /api/sn15/v1/public/<path>` | `https://api.oroagents.com/v1/public/<path>` | 允许，字符集 `[A-Za-z0-9_=&%.+-]` | `<path>` 形如 `leaderboard`、`races/current`、`suites/current`、`agent-versions/<id>/status` |
+| `GET/HEAD /api/sn118/api/v1/public/leaderboard` | `https://dittobench.ai/api/v1/public/leaderboard` | **不允许**（带查询串 → 403） | 对应 robots `Disallow: /*?` |
+| `GET/HEAD /api/sn51/api/public/v1/<path>` | `https://lium.io/api/public/v1/<path>` | 允许 | Day 4 Market 预留，当前 UI 未使用 |
+
+- 其余 `/api/*` → 404；路径含 `..` / `.` 段 → 403；含反斜杠或空字节 → 400；非 `GET` / `HEAD` → 405（`Allow: GET, HEAD`）；坏查询串 → 400。被拒绝的请求**不发起上游调用**（T14 用 stub fetch 计数为 0 验证）。
+- 上游请求永远 `GET`（含客户端 `HEAD` 时）；`User-Agent: PixelStand-proxy/0.1 (read-only; unofficial)`；`AbortSignal.timeout(10000)`，超时 → 504，网络错 → 502；上游非 200 **原样回传状态码与正文**（不伪造数据）；响应带 `Cache-Control: no-store`、`X-Content-Type-Options: nosniff`；不转发任何凭据 / Cookie / Set-Cookie。
+
+### 5.2 看台取数（`app/api.js`）
+
+| 模式 | 请求 | 行为 |
+|---|---|---|
+| `fixture` | `/fixtures/manifest.json` + 各源 fixture 文件（SN15 额外 `/fixtures/agent-status.json`） | 离线可演示；SN15 文件：`leaderboard.json`、`races-current.json`、`suites-current.json`、`agent-status.json`（可选） |
+| `live` | SN15：`/api/sn15/v1/public/leaderboard`、`races/current`、`suites/current`，再尽力请求 `/api/sn15/v1/public/agent-versions/<subjectId>/status`；SN118：`/api/sn118/api/v1/public/leaderboard` | 每次 fetch 5s 超时（`AbortController` + 计时器双保险）；`subjectId` 选取规则与 `capture.mjs` 相同（`is_current_top` → rank 1 → 首条）；status 失败只记 `warnings`，不影响主数据 |
+
+- `live` 任一主端点失败（超时 / 非 200 / 网络错）→ 自动回退 `fixture`，返回 `mode="fixture"`、`stale=true`、`warnings` 追加 `live failed: … → fell back to fixture`。
+- `live` 与 `fixture` 都失败 → reject `live and fixture both failed: …`；显式 `fixture` 模式失败直接 reject，不现场造数。
+- `capturedAt`：fixture 取 `manifest.captured_at`；live 成功取本机此刻 ISO 时间（界面标为 `last ok` 本机注记；源数据时间 `generated_at` 仍原样展示）。
+- 所有 fetch 均为同源相对路径 `GET`，无 `Authorization` / key / cookie。
+
+### 5.3 页面状态（`app/state.js` + `app/main.js`）
+
+| 徽章 | 触发 | 画面 | 轮询 |
+|---|---|---|---|
+| `BOOT` | 首屏 / 刷新 / 重试 / 切舞台 / 切模式 | 占位，保留旧画面直到新数据到达 | 否 |
+| `LIVE` | live 成功 | 实时数据；`lastGoodAt` 更新 | 每 60s |
+| `FIXTURE` | 显式 `?mode=fixture` 成功 | 仓库快照；`captured_at` 来自 manifest | 否 |
+| `STALE` | 首屏 live 失败回退 fixture，或 LIVE 轮询失败 | 回退快照或保留上一份成功画面；黄色横幅 + 原因；`lastGoodAt` 不变 | 每 60s 自动重试；`重试` 按钮立即重试 |
+| `ERROR` | 连 fixture 都取不到 | `ERROR` 红色横幅 + 重试；不白屏报错 | 否 |
+
+- 页面隐藏时暂停轮询，回到前台恢复；`visibilitychange` 只控制定时器。
+- URL 参数：`?source=sn15|sn118`、`?mode=live|fixture`（默认 live；操作后用 `history.replaceState` 同步，`sn15` 与 `live` 为默认值时省略）。
+- `Ledger · 未实现（roadmap）` 只是禁用占位：不发请求、不产生 BoardModel、不渲染伪造数据。
+
+### 5.4 快照补充事实（Day 2–3 实测，同一快照）
+
+- SN15：`is_active_qualifier=true` 4 行（`#19 child`、`#33 Lenovo`、`#34 Real TOP`、`#93 Sasu`；看台 `qualifier` 徽章，official）；`isSealed=true` 1 行（Meridian #1，`code_available_at=2026-12-22T07:43:36.545883` 原样）；`champion=null` 界面显示「冠军不在当前页」，Canvas 空台 + 12 挑战者席位 + 资格赛雾。
+- SN118：25 行中 13 行 `rank` 非空、12 行 `rank:null`（未定稿不占席位，计入 `pendingCount=12`）；Canvas 为冠军 `quartz-47` 上台 + 12 席；无雾、无封条、无封存罩；看台页面可见文本不含 `qualifying`，徽章不含 `封存` / `封禁`。

@@ -4,24 +4,114 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>像素看台 · PixelStand</title>
+  <!-- 内联 data: 图标，避免 favicon.ico 404 控制台报错 -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0c12'/%3E%3Crect x='3' y='6' width='2' height='6' fill='%237c5cff'/%3E%3Crect x='7' y='3' width='2' height='9' fill='%23ffd35c'/%3E%3Crect x='11' y='5' width='2' height='7' fill='%233ddc97'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1 class="brand">像素看台 <span class="brand-en">PixelStand</span></h1>
-    <span class="badge" data-role="mode">SKELETON · Day 0</span>
-  </header>
+  <!-- file:// 打开时的提示页（main.js 控制显隐） -->
+  <section id="file-hint" class="file-hint" hidden>
+    <h1>请用本地服务打开 PixelStand</h1>
+    <p>浏览器直接以 <code>file://</code> 打开时无法经同源只读代理取数，因此这里不渲染看台。</p>
+    <pre>cd PixelStand
+npm start
+# 然后打开 http://127.0.0.1:8787/app/index.html</pre>
+    <p class="muted">离线演示可加 <code>?mode=fixture</code>；舞台切换 <code>?source=sn15|sn118</code>。</p>
+  </section>
 
-  <main class="stage-shell">
-    <canvas id="stage" width="320" height="180" aria-label="像素看台画布（待 Day 2 接入）"></canvas>
-    <p class="boot-note" data-role="boot-status">静态骨架占位，不展示任何真实或虚构数据。</p>
-  </main>
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand-block">
+        <h1 class="brand">像素看台 <span class="brand-en">PixelStand</span></h1>
+        <span class="tagline">只读 · 非官方 · 公开数据</span>
+      </div>
+      <nav class="stage-tabs" aria-label="舞台切换">
+        <button type="button" class="tab" data-source="sn15">Arena · SN15</button>
+        <button type="button" class="tab" data-source="sn118">Arena · SN118</button>
+        <span class="tab tab-off" title="Ledger 舞台：未实现（roadmap），不请求数据、不渲染伪造数据">Ledger · 未实现（roadmap）</span>
+      </nav>
+      <div class="conn-block">
+        <span class="conn-badge" data-role="connection">BOOT</span>
+        <span class="conn-time" data-role="conn-time">—</span>
+        <button type="button" class="btn" data-role="refresh" title="立即重新取数">刷新</button>
+        <button type="button" class="btn btn-warn" data-role="retry" hidden>重试</button>
+      </div>
+    </header>
 
-  <footer class="footnote">
-    <p>只读旁观原型 · 非 ORO 官方 · 数据将来自公开只读 API（详见 <code>docs/DATA-SOURCES.md</code>）</p>
-  </footer>
+    <div class="banner" data-role="banner" hidden></div>
+
+    <main class="layout">
+      <section class="col-stage">
+        <div class="stage-head">
+          <div class="stage-titles">
+            <div class="stage-kicker" data-role="stage-label">Arena</div>
+            <h2 class="stage-title" data-role="stage-title">加载中…</h2>
+          </div>
+          <div class="mode-switch" role="group" aria-label="数据模式">
+            <button type="button" class="mode-btn" data-mode="live" title="经本地只读代理取实时公开数据">LIVE</button>
+            <button type="button" class="mode-btn" data-mode="fixture" title="读取仓库内快照（离线可演示）">FIXTURE</button>
+          </div>
+        </div>
+
+        <div class="hooks" data-role="hooks"></div>
+
+        <div class="canvas-wrap">
+          <canvas id="stage" width="320" height="180" aria-label="像素看台：冠军领奖台与挑战者席位"></canvas>
+          <div class="canvas-tag" data-role="canvas-tag">BOOT</div>
+        </div>
+
+        <div class="ticker" data-role="ticker"></div>
+
+        <section class="panel spotlight" data-role="spotlight"></section>
+
+        <section class="panel" data-role="beneficiaries-panel" hidden>
+          <h3 class="panel-title">受益者 · <code>emissions.recipients</code> <span class="hint">原样展示：份额与名次不单调，不假设第 N 名对应份额</span></h3>
+          <div data-role="beneficiaries"></div>
+        </section>
+      </section>
+
+      <aside class="col-side">
+        <section class="panel">
+          <h3 class="panel-title">看台数据 <span class="hint">每项下方是依据字段</span></h3>
+          <div class="stats" data-role="stats"></div>
+        </section>
+        <section class="panel panel-roster">
+          <h3 class="panel-title">名册 <span class="hint" data-role="roster-count"></span></h3>
+          <div class="roster" data-role="roster"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="lower">
+      <div class="panel">
+        <h3 class="panel-title">详情 <span class="hint" data-role="detail-title">点选名册中的一行</span></h3>
+        <div data-role="detail"></div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">数据来源面板 <span class="hint">画面状态 → JSON 字段路径</span></h3>
+        <div data-role="provenance"></div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">图例 <span class="hint">术语的一句话解释 + 依据字段</span></h3>
+        <div data-role="legend"></div>
+      </div>
+    </section>
+
+    <footer class="footnote">
+      <p>PixelStand · 只读旁观原型 · 非 ORO / Ditto / Lium 官方 · 仅消费公开只读 GET JSON · 不构成投资建议 · 数据以源站为准 · 详见 <code>docs/DATA-SOURCES.md</code></p>
+    </footer>
+  </div>
 
   <noscript>需要启用 JavaScript 才能查看看台。</noscript>
+
+  <script src="./dom.js"></script>
+  <script src="./adapter.js"></script>
+  <script src="./lexicon.js"></script>
+  <script src="./board.js"></script>
+  <script src="./scene.js"></script>
+  <script src="./render.js"></script>
+  <script src="./api.js"></script>
+  <script src="./state.js"></script>
   <script src="./main.js"></script>
 </body>
 </html>

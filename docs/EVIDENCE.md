@@ -58,8 +58,49 @@
 
 > 快照会随时间变化：`capture` 重抓后，T21 的 `agents.length=25` / `ranked=13`、T25/T22 的快照条件、golden 需同步复核（`npm run golden` + 人工 diff）。
 
-## 待补（Day 2–3）
+## Day 2 — 2026-12-20（看台首屏：词表 / BoardModel / 场景 / 渲染 / 页面）
 
-- [ ] `lexicon.js` / `board.js` / `scene.js` / `render.js` 看台首屏（Day 2）
-- [ ] 画面截图（Day 2，放 `docs/evidence/`）
-- [ ] `serve.mjs` 多源只读代理、`api.js` / `state.js` 超时回退、断网 STALE、SN118 切换、录屏（Day 3）
+环境：Windows + Git Bash · Node **v22.23.4** · 零 npm 依赖。全部离线。
+
+| 检查 | 命令 | 结果 |
+|---|---|---|
+| 模块语法 | `node --check app/{lexicon,board,scene,render,state,api,dom,main}.js tools/serve.mjs` | 全部退出码 0 |
+| golden 扩展 | `npm run golden` | 新增 `test/golden/board-sn15.json`（239,850B）、`board-sn118.json`（61,328B）、`scene-sn15.json`（17,401B）、`scene-sn118.json`（15,984B）；原 `arena-state-sn15.json`（39,027B）/ `arena-state-sn118.json`（14,284B）不变 |
+| SN15 场景摘要 | `node -e` 读 golden | `championOnPodium=false championId=null slotsUsed=12 emptySlots=0 rankedOnPage=100 pendingCount=0 banCount=0 sealCount=1 actorCount=12`；雾 `active=true`（qualifying + `capabilities.phase=true`）；标签：`冠军不在当前页`、`不按 rank 1 推断`、`#1…` |
+| SN118 场景摘要 | 同上 | `championOnPodium=true championId=8de1d4ed-… slotsUsed=12 pendingCount=12 banCount=0 sealCount=0 actorCount=13`；雾 `active=false`；演员顺序 `quartz-47, wren-mem, folio, sarutobi, sakura, dolphin, marram, logan, Snake, kestrel, atlas-agent, RavenCapital, plover` |
+| 看台首屏（SN15 fixture） | Chrome headless `--dump-dom` / `--screenshot` 打开 `?mode=fixture` | `FIXTURE` 徽章；标题 `ORO-Bench #6 · 资格赛进行中`；名册 100 行；3 条钩子；12 张统计卡；来源面板 11 行；图例 6 条；截图 `docs/evidence/01-sn15-fixture.png` |
+| 看台首屏（SN118 fixture） | 同上 `?mode=fixture&source=sn118` | 标题 `Ditto Bench · 公开擂台`；名册 25 行（12 行 `is-pending`）；受益者表 5 行；聚光灯 `quartz-47`；截图 `docs/evidence/02-sn118-fixture.png` |
+
+### Day 2 实测偏差
+
+1. **SN15 快照中 `is_active_qualifier=true` 的行存在 4 行**（`#19 child`、`#33 Lenovo`、`#34 Real TOP`、`#93 Sasu`）。T29 的「SN15 不应产出」清单按实测排除 `qualifier`（只断言 `champion_sn15/banned/discarded/pending/recipient` 不出现）；`qualifier` 徽章是官方 `entries[].is_active_qualifier` 直出。
+2. **`scene.js` 文件头注释曾出现 `ArenaState` 字样**，与 M1 验收 `grep -n "ArenaState" app/scene.js` 无命中冲突；改为「不读状态对象 / 原始 DTO」，`render.js` 头注释同步改；T30b 用源码扫描锁定（scene/render 不出现 `ArenaState`）。
+
+## Day 3 — 2026-12-20（live 代理 / 状态机 / 切换 / 降级 / 安全回归）
+
+| 检查 | 命令 | 结果 |
+|---|---|---|
+| 全量测试 | `npm test` | **56 pass / 0 fail / 0 skip**（约 5.9s）：原 24 + board-scene-render 10 + dom-security 3 + api 7 + state 5 + serve 5 + platform-legacy 2 |
+| 本地服务 | `npm start`（后台）+ curl | `/app/index.html` 200、`/app/styles.css` 200、`/app/main.js` 200、`/fixtures/manifest.json` 200 |
+| live 代理（实测联网） | curl `http://127.0.0.1:8787/api/sn15/v1/public/leaderboard`；`.../api/sn118/api/v1/public/leaderboard` | 均 200（上游 `api.oroagents.com` / `dittobench.ai` 当前可达） |
+| 方法限制 | `curl -X POST /api/sn15/v1/public/leaderboard` | 405（`Allow: GET, HEAD`）；T14 另测 PUT / DELETE / PATCH 均 405 |
+| 穿越拒绝 | T14 原始 HTTP `GET /api/../secret`、`/api/sn15/v1/public/../../secret`、`/api/sn15/v1/public/%2e%2e/secret`、`/api/sn15/v1/public/./leaderboard` 等 | 403；`/api/sn15/v1/public/leaderboard%5c..%5csecret` 400；坏查询 `?x={a}` 400；`/api/sn118/.../leaderboard?x=1` 403；均**未调用上游**（stub fetch 计数 0）；curl 普通 `/api/../secret` 会被客户端规范化成 `/secret` → 404（由测试里的原始请求补证） |
+| 代理映射 | T14b stub 上游记录 URL | `sn15` → `https://api.oroagents.com/v1/public/...`；`sn118` → `https://dittobench.ai/api/v1/public/leaderboard`；`sn51` → `https://lium.io/api/public/v1/...`；上游永远 `method=GET`；上游 503 正文原样回传 503；上游抛错 502；超时 504 |
+| 浏览器 live | Chrome headless `?mode=live`（无参数） | `connection=LIVE`，`conn-time=ok 2026-12-20 01:26:23`；标题 `ORO-Bench #6 · 资格赛进行中`；banner `hidden` |
+| 交互（CDP 驱动） | 无头 Chrome `--remote-debugging-port=9229` + WebSocket 脚本（`.tmp-shots/cdp-test.mjs`） | ① fixture 首屏：`FIXTURE` / 100 行 / 3 钩子 / 12 统计 / 11 来源 / 6 图例；② 点第 1 行 → 详情 `agent 详情 · Meridian`，10 条 facts、10 条 `.path`、1 行选中；再点同一次 → 取消选中；③ 切 SN118 舞台 → `Ditto Bench · 公开擂台`，25 行 / 12 待定 / 5 受益者，`document.body.innerText` 中 `/qualifying/i` 为 `false`，`.badge` 中没有 `封存` / `封禁`；④ 点受益者 `quartz-47` → 详情 `agent 详情 · quartz-47`；⑤ 切回 SN15 再切 `LIVE` → `LIVE`，URL 查询串清空，`LIVE` 按钮高亮，无横幅；⑥ 全程 `Runtime.exceptionThrown` / `Log.error` = **0** |
+| STALE 回退 | 包装服务（`.tmp-shots/degraded-server.mjs`：上游 fetch 抛错，经 `createServer()` 起在 `127.0.0.1:8790`）+ Chrome `?mode=live` | 代理返回 502 → `api.js` 回退 fixture → `connection=STALE`；banner 黄色：`STALE：实时取数失败，已自动回退到仓库快照（fixture）；画面为快照内容，非实时。` + `live failed: HTTP 502 for /api/sn15/v1/public/leaderboard → fell back to fixture`；标题仍 `ORO-Bench #6 · 资格赛进行中`；`重试` 按钮显示；`last ok —`；截图 `docs/evidence/03-sn15-stale-fallback.png` |
+| file:// 提示 | Chrome headless 打开 `file:///C:/Users/elisa/dev/PixelStand/app/index.html?mode=fixture` | `#file-hint` 无 `hidden`；`#app` 保持 `hidden`；DOM 中 0 个 `.roster-row`（不取数、不渲染） |
+
+### Day 3 实测偏差与说明
+
+1. **嵌套 `node --test` 继承 `NODE_TEST_CONTEXT`**：在父测试里 `spawnSync(node, ['--test', …])`（T19 从 `test/` cwd 复跑、T20 legacy 回归）时，子进程输出为空且 stderr 提示 `node:test run() is being called recursively … skipping running files`。测试工具 `runNode` 已从 env 删除 `NODE_TEST_CONTEXT`；两处断言由此稳定得到 `# tests 16 / # pass 16 / # fail 0` 与 `# fail 0`。
+2. **favicon 404 计入 console error**：首次 CDP 运行捕获 2 条 `Failed to load resource: … 404`（`/favicon.ico`）；在 `index.html` 加入内联 `data:image/svg+xml` 图标后重跑 `Log.error` 为 0。
+3. **T30 只落 Arena 半边**：`lexicon.get('market')` 当前返回 `null`；测试断言 arena BoardModel 无 `curated`、徽章/图例全部来自 Arena 词表、Arena 词表不含市场术语（`今日地板价` / `已租罄` / `大供给` / `floor_price` / `available_now` 等）；market 词表与 market BoardModel 的禁词检查随 Day 4 `market.js` 补齐。
+4. **点行详情范围**：当前详情卡片展示 `BoardModel.rows[]` 的官方 facts / badges / notes（含依据路径），未额外请求或渲染 `agent-runs.json` / `agent-problems.json` 明细（属 Day 3 P1「能省则省」；两份产物仍在 fixtures 与 manifest 中，未接 UI）。
+
+## 待补
+
+- [ ] **2–3 分钟录屏**（脚本见 `docs/demo-script.md`；首屏截图已归档 `docs/evidence/`）
+- [ ] **`git tag v0.1`**：待用户 2026-12-23 验收后打（当前已完成 Day 1–3 代码与证据）
+- [ ] Day 4：SN51 Market 舞台（`market.js` / market 词表 / 三模式外壳 / T31–T37 / T30 market 半边）→ `v0.2`
+- [ ] `agent-runs.json` / `agent-problems.json` 是否上屏（P1，可选）
