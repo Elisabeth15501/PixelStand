@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "像素看台 · PixelStand — read-only pixel-art spectator stand for Bittensor subnet competitions (SN15 ORO + SN118 Ditto, Arena mode). Zero dependencies.",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22"
   },
