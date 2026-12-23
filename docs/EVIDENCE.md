@@ -115,6 +115,21 @@
 | 修复（标签可读性） | `app/scene.js` | `vacant-title` 7→9px、`vacant-note` 6→7px、`champion-name` 7→9px 且 y 86→78（不再压在王冠上）、名次标签 6→7px；`npm run golden` 重生成 `scene-sn15.json`（17,400B）/`scene-sn118.json`（15,984B） |
 | 截图复核 | Chrome headless 1440 宽截图 `?mode=fixture`、`?mode=fixture&source=sn118`、降级 `STALE` | 中文标题、说明、名次标签清晰；`docs/evidence/01–03` 已用新画面替换 |
 
+## 需求基线 + 即时战况调研 — 2026-12-23
+
+按用户要求先写入 `requirements.md`（环境 / 依赖 / 配置 / 展示条件），再评估「即时战况」可行性并核实 ORO（SN15）与 Hey Ditto（SN118）机制。
+
+| 检查 | 命令 / 来源 | 结果 |
+|---|---|---|
+| 环境基线文档 | 写入 `requirements.md`；`package.json#engines.node` `>=22` → `>=22.23.4`；README 同步 | 与 `.nvmrc=22.23.4`、实测 Node 22.23.4 / 24.14.1 对齐；文档含 Node / OS / 浏览器 / 端口 / 零依赖 / URL 参数 / 代理白名单 / 超时与轮询 / 网络边界 / Canvas 展示 / 状态机 / 验收命令 |
+| 回归测试 | `npm test`、`npm run test:legacy`（写入文档后） | **57 pass / 0 fail / 0 skip**；legacy **16 pass / 0 fail** |
+| ORO 实时（2026-12-23 约 23:10 GMT+8） | `GET https://api.oroagents.com/v1/public/leaderboard` | `total=9284`，`entries=100`，`unique_miners=1181`，`agents_submitted_24h=24`，`challenge_threshold≈0.2104`；`is_current_top=true` **0 条**；rank1 `Meridian` `is_miner_banned=true`、`is_current_top=false`、`eliminated_at=2026-12-18T01:31:45.427594` |
+| ORO 当前赛事 | `GET https://api.oroagents.com/v1/public/races/current`（HTTP 200） | `{"race":null,"qualifiers":[],"racing_paused":true}` → 当前无进行中的 race |
+| Ditto 实时（`generated_at=2026-12-23T15:09:53.495117Z`） | `GET https://dittobench.ai/api/v1/public/leaderboard` | `count=14`；`rank` 非空 9 行、`rank:null` 5 行；`current/active/emission_bench_version = 20/20/20`；`champion_agent_id=ce36e1ea-…` → **Hades**（rank1，`official_composite=0.902118`）；`crown_rules={active:true,min_dethrone_confirmations:3,champion_standing_rank:3}`；`champion_defense={dethrones:false,challenger_lead:-0.023944,required_lead:0.017492,shared_seed_count:0,method:unpaired}`；`recipients` 5 条：champion 0.5（raw_rank1）+ tail 0.2/0.13/0.1/0.07（raw_rank2..5） |
+| 机制文档核实 | ORO 文档 `oroagents.com/docs`（Architecture / Scoring / FAQ / Monitoring）；Hey Ditto 文档 `heyditto.ai/docs/mining-scoring`；Ditto 前端 `dittobench.ai` / `subnet.heyditto.ai`；`legible.network/sn/118` | **ORO**：SN15 ORO-Bench 购物 agent；任务 0/1；验证者 Docker 沙箱；每日 race（资格 12:00 PM PT 关闭）；top agent 由「难度调整后最近三场均值」Overall 决定；当前 top 语义为 `is_current_top`，race winner 另有 `winner_*`。**Ditto**：SN118 DittoBench 记忆 / 工具 harness；锁定 Qwen3-32B；`composite=(0.5*tool+0.5*memory)*efficiency*consistency*canary`；验证者中位 / 三票 quorum；official score = 三次 quorum 持续均值 + retest；KOTH champion=`champion_agent_id`，共享种子对决领先带 + 3 次确认 + 前 3 守卫；页面原文 "Rank is not the crown." |
+| 文档偏差记录 | 对比 Hey Ditto 文档页与当前 JSON | 文档页称 champion 约 90% 排放；当前 JSON 为 `champion_share=0.5`、`rank_shares=[0.5,0.2,0.13,0.1,0.07]`、`tail_size=4` → `docs/live-battle-assessment.md` 明确以 JSON 字段为准，不硬编码比例 |
+| 新增评估文档 | 写入 `docs/live-battle-assessment.md`；`requirements.md` §9（R-LIVE-01..09）；README 表与目录同步 | 评估结论：顶部提交/评分动画 **部分可行（快照差分，非事件流）**；15s 侧栏榜 **可行（刷新节奏 ≠ 新鲜度；Ditto 缓存 30s，最坏约 30–45s）**；猜冠军 **可行但仅本地非官方**；ORO 用「冲榜赛段」、Ditto 用「王座卫冕战」两套方案 |
+
 ## 待补
 
 - [ ] **2–3 分钟录屏**（脚本见 `docs/demo-script.md`；首屏截图已归档 `docs/evidence/`）

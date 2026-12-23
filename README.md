@@ -26,6 +26,8 @@
 | `tools/inspect.mjs` | **可用**：`node tools/inspect.mjs [--source sn15\|sn118\|all] [--json]` |
 | `tools/update-golden.mjs` | **可用**（`npm run golden`）：显式更新 `test/golden/*.json`（测试不会自动改 golden） |
 | `test/` | **57 项全绿**（见下）；golden：`arena-state-*`、`board-*`、`scene-*` 共 6 份 |
+| `requirements.md` | 运行环境 / 依赖 / 配置 / 展示条件基线（Node `>=22.23.4`）；§9 为即时战况需求提案（未实现） |
+| `docs/live-battle-assessment.md` | 即时战况可行性评估、ORO / Hey Ditto 机制核实与两套赛场动画方案（2026-12-23 提案） |
 | `docs/DATA-SOURCES.md` | 端点、快照事实、SN118 字段映射与陷阱、CORS / robots、本地代理白名单 |
 | `docs/EVIDENCE.md` | 各阶段实际执行的命令、结果与偏差 |
 | `docs/demo-script.md` | 2–3 分钟演示脚本（录屏待拍） |
@@ -34,7 +36,7 @@
 
 ## 运行
 
-- **Node 版本锁定**：仓库根 `.nvmrc` = `22.23.4`（Windows 与 WSL 用同一版本）。`package.json` 的 `engines.node` 为 `>=22`。**零 npm 依赖**：无 `node_modules`、无 lockfile、不需要 `npm install`。
+- **Node 版本要求**：`>= 22.23.4`（`.nvmrc` = `22.23.4`，`package.json` 的 `engines.node` 同步；已在 22.23.4 与 24.14.1 实测）。完整环境、依赖、配置与展示条件见 `requirements.md`。**零 npm 依赖**：无 `node_modules`、无 lockfile、不需要 `npm install`。
 
 ```bash
 npm test                      # 57 passed：见「测试地图」
@@ -150,8 +152,10 @@ test/
 docs/
   DATA-SOURCES.md   # 端点、快照事实、字段映射、CORS / robots、代理白名单
   EVIDENCE.md       # 实测记录（命令 / 结果 / 偏差）
+  live-battle-assessment.md # 即时战况可行性评估与分源动画方案
   demo-script.md    # 2–3 分钟演示脚本
   evidence/         # 首屏截图
+requirements.md     # 环境 / 依赖 / 配置 / 展示条件基线 + 即时战况需求提案
 legacy/             # 旧原型存档（不参与新应用逻辑）
 ```
 
