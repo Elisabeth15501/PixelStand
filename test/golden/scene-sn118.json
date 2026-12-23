@@ -694,9 +694,9 @@
       "id": "champion-name",
       "text": "★ quartz-47 #1",
       "x": 160,
-      "y": 86,
+      "y": 78,
       "align": "center",
-      "size": 7,
+      "size": 9,
       "color": "#ffd35c",
       "bold": true
     },
@@ -706,7 +706,7 @@
       "x": 29,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -716,7 +716,7 @@
       "x": 215,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -726,7 +726,7 @@
       "x": 29,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -736,7 +736,7 @@
       "x": 215,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -746,7 +746,7 @@
       "x": 67,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -756,7 +756,7 @@
       "x": 253,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -766,7 +766,7 @@
       "x": 67,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -776,7 +776,7 @@
       "x": 253,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -786,7 +786,7 @@
       "x": 105,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -796,7 +796,7 @@
       "x": 291,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -806,7 +806,7 @@
       "x": 105,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     },
@@ -816,7 +816,7 @@
       "x": 291,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#e4dcff",
       "bold": false
     }

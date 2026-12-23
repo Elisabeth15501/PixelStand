@@ -234,6 +234,29 @@ test('T12b 渲染健壮性：SceneModel 含非有限坐标时仍只传有限数�
   assert.throws(() => renderApi.render(ctx, null), /scene is required/);
 });
 
+test('T12c Canvas 后备缓冲：canvasSize 按 CSS 宽 × DPR 放大（≥2× 逻辑分辨率），保持 16:9 且为整数', () => {
+  assert.equal(typeof renderApi.canvasSize, 'function', 'render.js 应导出 canvasSize');
+  const a = renderApi.canvasSize(610, 1);
+  assert.deepStrictEqual(a, { width: 640, height: 360, scaleX: 2, scaleY: 2 }, 'CSS 610 / DPR 1 时应至少 2× 逻辑分辨率');
+
+  const b = renderApi.canvasSize(610, 2);
+  assert.ok(b.width >= 1200 && b.width <= 1222, `DPR 2 应接近 610×2 CSS 像素，实际 ${b.width}`);
+  assert.ok(Math.abs(b.width / b.height - 16 / 9) < 0.01, '后备缓冲应保持 16:9 附近');
+  assert.ok(b.scaleX >= 3.7 && b.scaleY >= 3.7, 'DPR 2 时逻辑像素至少放大 3.7 倍');
+
+  assert.equal(renderApi.canvasSize(0, 1).width, 640, '宽度缺失回退 640');
+  assert.equal(renderApi.canvasSize(NaN, NaN).width, 640, '非法输入回退 640');
+  assert.equal(renderApi.canvasSize(NaN, NaN).height, 360);
+  assert.equal(renderApi.canvasSize(400, 1).width, 640, '低于 2× 时仍保持 2× 下限');
+  assert.ok(renderApi.canvasSize(1400, 1).width >= 1400, '大屏应随 CSS 宽继续放大');
+
+  for (const s of [a, b, renderApi.canvasSize(0, 1), renderApi.canvasSize(1400, 1), renderApi.canvasSize(901, 1.25)]) {
+    assert.ok(Number.isInteger(s.width) && Number.isInteger(s.height), `尺寸应为整数：${JSON.stringify(s)}`);
+    assert.ok(s.width >= 640 && s.height >= 360, '不应小于 2× 逻辑分辨率');
+    assert.ok(Number.isFinite(s.scaleX) && Number.isFinite(s.scaleY) && s.scaleX > 0 && s.scaleY > 0);
+  }
+});
+
 /* ========================================================================== */
 /* T17 golden 对比                                                             */
 /* ========================================================================== */

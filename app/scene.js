@@ -200,9 +200,9 @@
         id: 'champion-name',
         text: '★ ' + String(championRow.name) + ' ' + String(championRow.rankText || ''),
         x: 160,
-        y: 86,
+        y: 78,
         align: 'center',
-        size: 7,
+        size: 9,
         color: pal.gold,
         bold: true
       });
@@ -212,9 +212,9 @@
         id: 'vacant-title',
         text: String(spotlight.title || '冠军不在本页'),
         x: 160,
-        y: 100,
+        y: 99,
         align: 'center',
-        size: 7,
+        size: 9,
         color: pal.warn,
         bold: true
       });
@@ -222,9 +222,9 @@
         id: 'vacant-note',
         text: '不按 rank 1 推断',
         x: 160,
-        y: 109,
+        y: 110,
         align: 'center',
-        size: 6,
+        size: 7,
         color: pal.dim,
         bold: false
       });
@@ -273,7 +273,7 @@
         x: pos.x + ACTOR_W / 2,
         y: pos.y + ACTOR_H + 6,
         align: 'center',
-        size: 6,
+        size: 7,
         color: pal.ink,
         bold: false
       });

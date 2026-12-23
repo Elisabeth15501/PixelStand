@@ -443,8 +443,9 @@ code,
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  /* 后备缓冲由 main.js 按 CSS 像素 × DPR 放大（≥2× 逻辑分辨率），文字按高分辨率栅格化；
+     这里不再用 pixelated 硬放大，避免小字号中文发糊。 */
+  image-rendering: auto;
 }
 
 .canvas-tag {

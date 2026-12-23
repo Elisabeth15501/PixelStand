@@ -7,7 +7,7 @@
 
 ```bash
 cd PixelStand
-npm test          # 56 pass / 0 fail / 0 skip（可截 1 秒结果）
+npm test          # 57 pass / 0 fail / 0 skip（可截 1 秒结果）
 npm start         # http://127.0.0.1:8787/app/index.html
 ```
 
@@ -29,7 +29,7 @@ npm start         # http://127.0.0.1:8787/app/index.html
 | 1:45–2:00 | 滚动 SN118 页面；点受益者 `wren-mem` 或表内名字 | 「SN118 没有资格赛 / 封禁 / 封存语义，所以页面上没有雾、没有封条、没有 qualifying 字样；徽章只有冠军、受益者、未定稿、有资格。点受益者名字能直接跳到名册对应行。」 |
 | 2:00–2:20 | 切到标签 3（live）；等徽章变 `LIVE` | 「默认模式走本地同源只读代理：`127.0.0.1:8787/api/sn15/*` → 官方公开 API，只发 GET；白名单之外的 `/api/*` 404，穿越 403，非 GET/HEAD 405；上游不是 200 就原样回传。CORS 不允许浏览器直连，所以我们不绕过。」 |
 | 2:20–2:35 | 模拟上游故障：断网或停掉上游可达后点「刷新」/ 等一次轮询 | 「实时取数失败时自动回退到仓库快照并标 `STALE` 黄条，写明原因；画面不白屏。live 轮询失败则保留上一份画面与 `lastGoodAt`，60 秒后自动重试，也可以点『重试』立即恢复 `LIVE`。」（回退画面截图：`docs/evidence/03-sn15-stale-fallback.png`） |
-| 2:35–2:50 | 可选：地址栏改 `?mode=fixture&source=sn118`；或展示 `npm test` 结果 | 「56 项测试全离线全绿：双源归一化、快照 sha256、看台场景确定性、渲染坐标有限、恶意 agent_name 只走 textContent、代理白名单、超时回退、轮询失败保持、Windows 路径、legacy 隔离。零 npm 依赖，Node 22.23.4。」 |
+| 2:35–2:50 | 可选：地址栏改 `?mode=fixture&source=sn118`；或展示 `npm test` 结果 | 「57 项测试全离线全绿：双源归一化、快照 sha256、看台场景确定性、渲染坐标有限、Canvas 后备缓冲放大、恶意 agent_name 只走 textContent、代理白名单、超时回退、轮询失败保持、Windows 路径、legacy 隔离。零 npm 依赖，Node 22 / 24 均验证通过。」 |
 | 2:50–3:00 | 收尾 | 「目前完成 Arena 双舞台（SN15 + SN118）与三种连接态；下一步 Market 舞台接 SN51，Ledger 保留在路线图不实现。只读、非官方、不构成投资建议。」 |
 
 ## 可选：本地复现 STALE 的最短做法（不依赖公网状态）

@@ -4,9 +4,9 @@
 > 2026 Bittensor Global Hackathon · **Track 2 — Tools & Infrastructure**。
 > **非官方项目**，仅为独立第三方旁观层；不复制 ORO / Ditto / Lium 等标识。
 
-## 当前状态：Day 1–3 完成（可用原型 v0.1 候选，2026-12-20）
+## 当前状态：Day 1–3 完成（可用原型 v0.1 候选，2026-12-23 验收修复）
 
-真实快照在库（SN15 × 6 文件 + SN118 × 1 文件 + `manifest.json`），双源归一化、BoardModel、像素看台、Canvas 渲染、同源只读代理、`LIVE / FIXTURE / STALE / ERROR` 状态机、SN15⇄SN118 舞台切换、行详情、数据来源面板与图例全部可用。`npm test` **56 pass / 0 fail / 0 skip**（含安全、代理白名单、超时回退、轮询失败保持、Windows 路径、legacy 隔离）。
+真实快照在库（SN15 × 6 文件 + SN118 × 1 文件 + `manifest.json`），双源归一化、BoardModel、像素看台、Canvas 渲染、同源只读代理、`LIVE / FIXTURE / STALE / ERROR` 状态机、SN15⇄SN118 舞台切换、行详情、数据来源面板与图例全部可用。`npm test` **57 pass / 0 fail / 0 skip**（含安全、代理白名单、超时回退、轮询失败保持、Windows 路径、legacy 隔离）；已在 **Node 22.23.4 与 24.14.1** 实测通过。Canvas 后备缓冲按 CSS 宽 × DPR 放大（≥2× 逻辑分辨率），小字号中文按屏幕分辨率栅格化，不再发糊。
 
 | 路径 | 当前状态 |
 |---|---|
@@ -25,7 +25,7 @@
 | `tools/capture.mjs` | **可用**：唯一默认联网脚本；仅 GET 7 个公开端点；全部成功才落盘 |
 | `tools/inspect.mjs` | **可用**：`node tools/inspect.mjs [--source sn15\|sn118\|all] [--json]` |
 | `tools/update-golden.mjs` | **可用**（`npm run golden`）：显式更新 `test/golden/*.json`（测试不会自动改 golden） |
-| `test/` | **56 项全绿**（见下）；golden：`arena-state-*`、`board-*`、`scene-*` 共 6 份 |
+| `test/` | **57 项全绿**（见下）；golden：`arena-state-*`、`board-*`、`scene-*` 共 6 份 |
 | `docs/DATA-SOURCES.md` | 端点、快照事实、SN118 字段映射与陷阱、CORS / robots、本地代理白名单 |
 | `docs/EVIDENCE.md` | 各阶段实际执行的命令、结果与偏差 |
 | `docs/demo-script.md` | 2–3 分钟演示脚本（录屏待拍） |
@@ -37,7 +37,7 @@
 - **Node 版本锁定**：仓库根 `.nvmrc` = `22.23.4`（Windows 与 WSL 用同一版本）。`package.json` 的 `engines.node` 为 `>=22`。**零 npm 依赖**：无 `node_modules`、无 lockfile、不需要 `npm install`。
 
 ```bash
-npm test                      # 56 passed：见「测试地图」
+npm test                      # 57 passed：见「测试地图」
 npm start                     # http://127.0.0.1:8787/app/index.html（静态 + 只读代理）
 npm run capture               # 重新抓取公开快照 → fixtures/*.json + manifest.json（唯一联网抓取步骤）
 npm run inspect               # 打印 SN15 + SN118 归一化摘要（+ --source sn15|sn118、--json）
@@ -105,19 +105,19 @@ http://127.0.0.1:8787/app/index.html?source=sn118&mode=fixture   # SN118 Ditto �
 
 其余 `/api/*` 404；含 `..` / `.` 403；反斜杠 / 空字节 400；非 GET/HEAD 405；上游非 200 **原样回传状态码与正文**（不伪造数据）；不转发任何凭据 / Cookie；上游失败 502 / 超时 504。静态只放行 `app/` 与 `fixtures/`，`/` 302 → `/app/index.html`。
 
-## 测试地图（`npm test` → 56 pass / 0 fail / 0 skip）
+## 测试地图（`npm test` → 57 pass / 0 fail / 0 skip）
 
 | 文件 | 项数 | 覆盖 |
 |---|---:|---|
 | `test/baseline.test.cjs` | 2 | legacy 26 文件基线 sha256 |
 | `test/manifest.test.cjs` | 2 | T01 / T01b：7 文件 sha256 / bytes / 来源 / subject |
 | `test/adapter.test.cjs` | 20 | T02–T10（SN15 六规则）、T21–T28（SN118）、两源 golden、UMD、纯函数性 |
-| `test/board-scene-render.test.cjs` | 10 | T11 场景确定性、T12 渲染坐标有限、T17 board/scene golden、T29 溯源、T30 Arena 词表隔离、代码边界扫描 |
+| `test/board-scene-render.test.cjs` | 11 | T11 场景确定性、T12 渲染坐标有限、T12c Canvas 后备缓冲放大（`canvasSize`）、T17 board/scene golden、T29 溯源、T30 Arena 词表隔离、代码边界扫描 |
 | `test/dom-security.test.cjs` | 3 | T13 恶意 `agent_name` 只进 `textContent`；`app/*.js` 无 HTML 注入面；`index.html` 无内联事件 |
 | `test/api.test.cjs` | 7 | T15 超时回退（abort → fixture → stale）、live/fixture 正常与失败路径、`pickSubjectId` |
 | `test/state.test.cjs` | 5 | T16 轮询失败保持 `STALE` + `lastGoodAt`；FIXTURE/ERROR 不轮询；RETRY / SET_SOURCE / SELECT_AGENT |
 | `test/serve.test.cjs` | 5 | T14 代理白名单（穿越 403、非法方法 405、坏查询 400、不转发）；上游映射与透传；T18 启动冒烟（全离线） |
-| `test/platform-legacy.test.cjs` | 2 | T19 从仓库根 / `test/` 两个 cwd 运行 inspect；T20 legacy 16/16 且 `app/`、`tools/` 不引用 legacy |
+| `test/platform-legacy.test.cjs` | 2 | T19 从仓库根 / `test/` 两个 cwd 运行 inspect；T20 legacy 16/16 且 `app/`、`tools/` 不引用 legacy（子进程显式 `--test-reporter=tap`，兼容 Node 22/24） |
 
 - 测试全离线：网络相关用例全部用 stub `fetch`；代理测试用 `127.0.0.1` 临时端口 + stub 上游。
 - T30 的 Market 半边（market BoardModel 不含 champion/banned/HIDDEN/qualifying）随 Day 4 `market.js` 一并补齐；当前断言 `lexicon.get('market') === null`（不跨模式借用 Arena 词表）。
@@ -145,7 +145,7 @@ tools/
   update-golden.mjs # 显式更新 golden（arena-state / board / scene）
   serve.mjs         # 本地静态服务 + 多源只读代理（127.0.0.1:8787）
 test/
-  *.test.cjs        # 56 项测试（见测试地图）
+  *.test.cjs        # 57 项测试（见测试地图）
   golden/           # arena-state-sn15/sn118、board-sn15/sn118、scene-sn15/sn118
 docs/
   DATA-SOURCES.md   # 端点、快照事实、字段映射、CORS / robots、代理白名单

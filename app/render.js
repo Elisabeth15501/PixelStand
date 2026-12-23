@@ -202,8 +202,26 @@
     return counts;
   }
 
+  /**
+   * Canvas 后备缓冲尺寸：按 CSS 像素宽 × devicePixelRatio 放大，至少 2× 逻辑分辨率（320×180）。
+   * 这样 6–9 逻辑像素的小字号中文在屏幕上是按高分辨率栅格化后再显示，不再由 320×180 低清位图硬放大。
+   * 纯函数，便于单测。
+   * @param {number} cssWidth  canvas 的 CSS 像素宽度
+   * @param {number} [dpr]    devicePixelRatio（默认 1）
+   * @returns {{width:number, height:number, scaleX:number, scaleY:number}}
+   */
+  function canvasSize(cssWidth, dpr) {
+    var w = typeof cssWidth === 'number' && isFinite(cssWidth) && cssWidth > 0 ? cssWidth : 640;
+    var r = typeof dpr === 'number' && isFinite(dpr) && dpr > 0 ? dpr : 1;
+    var scale = Math.max(2, (w * r) / 320);
+    var width = Math.max(640, Math.round(320 * scale));
+    var height = Math.round((width * 180) / 320);
+    return { width: width, height: height, scaleX: width / 320, scaleY: height / 180 };
+  }
+
   return {
     render: render,
+    canvasSize: canvasSize,
     BOT_COLORS: BOT_COLORS
   };
 });

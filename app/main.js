@@ -524,8 +524,25 @@
     els.legend.appendChild(frag);
   }
 
+  /**
+   * 按 CSS 像素宽 × DPR 设置 Canvas 后备缓冲，并把绘制坐标系保持为 320×180 逻辑像素。
+   * 目的：小字号中文按屏幕分辨率栅格化（≥2× 逻辑分辨率），避免 320×180 位图被硬放大后发糊。
+   */
+  function prepareCanvas() {
+    if (!els.canvas || !ctx) return;
+    var cssW = els.canvas.clientWidth || (els.canvas.getBoundingClientRect ? els.canvas.getBoundingClientRect().width : 0) || 640;
+    var size = renderApi.canvasSize(cssW, win.devicePixelRatio || 1);
+    if (els.canvas.width !== size.width || els.canvas.height !== size.height) {
+      els.canvas.width = size.width;
+      els.canvas.height = size.height;
+    }
+    if (typeof ctx.setTransform === 'function') ctx.setTransform(size.scaleX, 0, 0, size.scaleY, 0, 0);
+    if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = false;
+  }
+
   function drawStage() {
     if (!ctx) return;
+    prepareCanvas();
     if (currentScene) {
       renderApi.render(ctx, currentScene, { clear: true });
     } else {
@@ -735,6 +752,16 @@
     } else if (pollTimer === null && !busy) {
       schedulePoll();
     }
+  });
+
+  // 窗口尺寸变化时按新的 CSS 宽 × DPR 重建后备缓冲并重绘（防抖 80ms）
+  var resizeTimer = null;
+  win.addEventListener('resize', function () {
+    if (resizeTimer !== null) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      resizeTimer = null;
+      drawStage();
+    }, 80);
   });
 
   // ---------- 开跑 ----------

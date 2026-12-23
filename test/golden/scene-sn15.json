@@ -675,9 +675,9 @@
       "id": "vacant-title",
       "text": "冠军不在当前页",
       "x": 160,
-      "y": 100,
+      "y": 99,
       "align": "center",
-      "size": 7,
+      "size": 9,
       "color": "#ffb86b",
       "bold": true
     },
@@ -685,9 +685,9 @@
       "id": "vacant-note",
       "text": "不按 rank 1 推断",
       "x": 160,
-      "y": 109,
+      "y": 110,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#7d8db3",
       "bold": false
     },
@@ -697,7 +697,7 @@
       "x": 29,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -707,7 +707,7 @@
       "x": 215,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -717,7 +717,7 @@
       "x": 29,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -727,7 +727,7 @@
       "x": 215,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -737,7 +737,7 @@
       "x": 67,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -747,7 +747,7 @@
       "x": 253,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -757,7 +757,7 @@
       "x": 67,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -767,7 +767,7 @@
       "x": 253,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -777,7 +777,7 @@
       "x": 105,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -787,7 +787,7 @@
       "x": 291,
       "y": 138,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -797,7 +797,7 @@
       "x": 105,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     },
@@ -807,7 +807,7 @@
       "x": 291,
       "y": 174,
       "align": "center",
-      "size": 6,
+      "size": 7,
       "color": "#dbe6ff",
       "bold": false
     }

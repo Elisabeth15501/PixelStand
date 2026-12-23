@@ -98,6 +98,23 @@
 3. **T30 只落 Arena 半边**：`lexicon.get('market')` 当前返回 `null`；测试断言 arena BoardModel 无 `curated`、徽章/图例全部来自 Arena 词表、Arena 词表不含市场术语（`今日地板价` / `已租罄` / `大供给` / `floor_price` / `available_now` 等）；market 词表与 market BoardModel 的禁词检查随 Day 4 `market.js` 补齐。
 4. **点行详情范围**：当前详情卡片展示 `BoardModel.rows[]` 的官方 facts / badges / notes（含依据路径），未额外请求或渲染 `agent-runs.json` / `agent-problems.json` 明细（属 Day 3 P1「能省则省」；两份产物仍在 fixtures 与 manifest 中，未接 UI）。
 
+## 验收修复 — 2026-12-23（Node 24 测试兼容 + Canvas 文字清晰度）
+
+用户在 Windows PowerShell（系统 **Node v24.14.1**）运行 `npm test`：54 pass / 2 fail（T19、T20）；同时反馈 Canvas 内小字号中文发糊。
+
+| 检查 | 命令 | 结果 |
+|---|---|---|
+| 复现（系统 Node 24） | `"/c/Program Files/nodejs/node.exe" --test test/platform-legacy.test.cjs` | T19/T20 复现失败；子进程输出为 **spec reporter**（`✔ …` / `ℹ tests 16`），而非 TAP 的 `# tests 16` |
+| 根因 | 读 `process.version` | 系统 Node 为 **v24.14.1**（WorkBuddy 内置为 v22.23.4）；Node 24 默认 test reporter 是 spec（管道下也如此），旧测试用 `/^# (tests|pass|fail)/` 只认 TAP → 断言失败。与 Windows 路径、legacy 代码无关 |
+| 修复 | `test/platform-legacy.test.cjs` | ① 子进程 `node --test` 显式追加 `--test-reporter=tap`（CLI 优先于默认值）；② env 删 `FORCE_COLOR`、设 `NO_COLOR=1` 去 ANSI；③ `summaryCount()` 同时识别 `# tests N` 与 `ℹ tests N` 并先 stripAnsi，双保险 |
+| 测试（Node 22） | `node --test "test/**/*.test.cjs"`（v22.23.4） | **57 pass / 0 fail / 0 skip** |
+| 测试（Node 24） | `"/c/Program Files/nodejs/node.exe" --test "test/**/*.test.cjs"` | **57 pass / 0 fail / 0 skip** |
+| 测试（Node 24 + npm） | `PATH="/c/Program Files/nodejs:$PATH" npm test` | **57 pass / 0 fail / 0 skip**（新增 T12c：`canvasSize` 单元测试） |
+| 文字发糊根因 | 读 `app/styles.css` / `app/main.js` | Canvas 后备缓冲固定 320×180，CSS 放大到约 700 CSS px 再 `image-rendering: pixelated` 硬放大：7 逻辑像素的中文被放大成约 14px 的粗糙点阵，故「冠军不在当前页 / 不按 rank 1 推断」发糊 |
+| 修复（渲染尺寸） | `app/render.js` `canvasSize(cssWidth, dpr)` + `app/main.js` `prepareCanvas()` + `app/styles.css` | 后备缓冲 = `max(2, CSS宽×DPR/320)` 倍逻辑分辨率（本机 1440 宽实测 `<canvas width="701" height="394">`）；`ctx.setTransform(scaleX,0,0,scaleY,0,0)` 保持 320×180 逻辑坐标；`image-rendering: auto`；`resize` 防抖 80ms 重建缓冲并重绘；高 DPR 屏按 DPR 继续放大 |
+| 修复（标签可读性） | `app/scene.js` | `vacant-title` 7→9px、`vacant-note` 6→7px、`champion-name` 7→9px 且 y 86→78（不再压在王冠上）、名次标签 6→7px；`npm run golden` 重生成 `scene-sn15.json`（17,400B）/`scene-sn118.json`（15,984B） |
+| 截图复核 | Chrome headless 1440 宽截图 `?mode=fixture`、`?mode=fixture&source=sn118`、降级 `STALE` | 中文标题、说明、名次标签清晰；`docs/evidence/01–03` 已用新画面替换 |
+
 ## 待补
 
 - [ ] **2–3 分钟录屏**（脚本见 `docs/demo-script.md`；首屏截图已归档 `docs/evidence/`）
